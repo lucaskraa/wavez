@@ -281,7 +281,7 @@ if(long)avStrip('longarm'+k,armRows,front,root,cloth,topStyle());else if(sleeve)
 let v=avUnit(sub(l.hand,l.elbow)),wrist=l.hand,handCenter=avAdd(wrist,avMul(v,.045)),handSide=avUnit(cross(v,front));let palmM=[...avMul(front,.024),0,...avMul(v,.060),0,...avMul(handSide,.036),0,...handCenter,1];B(handCenter,[1,1,1],skin,3,ball,mul(root,palmM));for(let j=0;j<4;j++){let f=avAdd(avAdd(wrist,avMul(v,.088-j*.004)),avMul(handSide,(j-1.5)*.016));line(f,avAdd(f,avMul(v,.027-j*.003)),.0085,skin,3)}line(avAdd(handCenter,avMul(handSide,.028)),avAdd(avAdd(handCenter,avMul(handSide,.046)),avMul(v,.025)),.014,skin,3);
 if(k===1&&(hasWrist()||hasWatch()))for(let j=0;j<(hasWatch()?1:3);j++)line(avMix(l.hand,l.elbow,.08+j*.042),avMix(l.hand,l.elbow,.12+j*.042),.042,hasWatch()?[.11,.12,.12]:[[.69,.19,.13],[.87,.71,.20],[.21,.49,.23]][j]);
 }
-let hf=avUnit(q.front),hu=avUnit(q.up);if(phase==='paddle'&&state==='play'){hf=A(1,0,0);hu=A(0,1,0)}let hs=avUnit(cross(hf,hu));hu=avUnit(cross(hs,hf));let headM=mul(root,[...hf,0,...hu,0,...hs,0,...q.head,1]);
+let hf=avUnit(q.front),hu=avUnit(q.up);if(state==='play'&&phase!=='beach'){let f=phase==='ride'?sm(.04,.98,stand):0;hf=avUnit(avMix(A(1,0,0),A(.36,0,1),f));hu=A(0,1,0)}let hs=avUnit(cross(hf,hu));hu=avUnit(cross(hs,hf));let headM=mul(root,[...hf,0,...hu,0,...hs,0,...q.head,1]);
 function face(p,sc,col,style=0,shape=ball){B(p,sc,col,style,shape,mul(headM,model(p,sc,0)))}
 face([0,0,0],[1,1,1],skin,30,faceSculpt);
 face([0,0,0],[1,1,1],hair,31,hairSculpts[gear.hair]);
