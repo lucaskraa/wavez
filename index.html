@@ -130,8 +130,19 @@ const nx=144,nz=160,w=184,d=152,waterGeo=new T.PlaneGeometry(w,d,nx,nz);waterGeo
 const rippleAtlas=texture(256,(g,n)=>{g.fillStyle='#808080';g.fillRect(0,0,n,n);for(let i=0;i<900;i++){let xx=tr()*n,yy=tr()*n,ww=2+tr()*18;g.strokeStyle=i%2?'rgba(230,230,230,.2)':'rgba(24,24,24,.17)';g.beginPath();g.moveTo(xx,yy);g.quadraticCurveTo(xx+ww*.5,yy+(tr()-.5)*5,xx+ww,yy+(tr()-.5)*4);g.stroke()}});
 rippleAtlas.colorSpace=T.NoColorSpace;rippleAtlas.magFilter=T.LinearFilter;
 const seaMat=new T.ShaderMaterial({uniforms:{uRipple:{value:rippleAtlas},uTime:{value:0},uCam:{value:new T.Vector3()},uFog:{value:new T.Color(0x95b8c0)}},vertexShader:`
-attribute vec3 color; varying vec3 worldP; varying vec3 nrm; varying vec3 tint;
-void main(){vec4 p=modelMatrix*vec4(position,1.);worldP=p.xyz;nrm=normalize(mat3(modelMatrix)*normal);tint=color;gl_Position=projectionMatrix*viewMatrix*p;}`,fragmentShader:`
+uniform float uTime;
+varying vec3 worldP; varying vec3 nrm; varying vec3 tint;
+float oceanBend(float x,float t){return 1.1*sin(x*.035+t*.14)+.38*sin(x*.091-t*.23);}
+float oceanCenter(float x,float id,float t){return id*25.-3.6*t+oceanBend(x,t);}
+float oceanH(vec2 p,float t){
+float b=oceanBend(p.x,t);float id=floor((p.y+3.6*t-b)/25.+.5);float c=oceanCenter(p.x,id,t);float q=p.y-c;
+float setH=3.35+1.15*sin(id*2.17)+.50*cos(id*4.1);float shoal=smoothstep(-38.,-21.,c)*(1.-.53*smoothstep(30.,76.,c));
+float h=max(.18,setH*shoal*(.93+.15*sin(p.x*.055-id*1.2)));
+float f=q<0.?pow(clamp((q+10.4)/10.4,0.,1.),2.25):pow(clamp(1.-q/12.5,0.,1.),1.7);
+return h*f+.10*sin(p.x*.37+p.y*.49-t*2.)+.075*sin(p.y*1.16+p.x*.26+t*1.9)+.045*sin(p.x*1.9-p.y*.8+t*3.1);}
+void main(){vec4 p=modelMatrix*vec4(position,1.);vec2 q=p.xz;float h=oceanH(q,uTime);float e=.23;
+p.y=h;worldP=p.xyz;nrm=normalize(vec3(oceanH(q-vec2(e,0.),uTime)-oceanH(q+vec2(e,0.),uTime),2.*e,oceanH(q-vec2(0.,e),uTime)-oceanH(q+vec2(0.,e),uTime)));
+float f=clamp(h/4.5,0.,1.);tint=mix(vec3(.009,.095,.238),vec3(.009,.29,.33),f);float id=floor((q.y+3.6*uTime-oceanBend(q.x,uTime))/25.+.5);float wq=q.y-oceanCenter(q.x,id,uTime);if(abs(wq)<1.4)tint=mix(tint,vec3(.19,.67,.63),.28+.13*sin(q.x*.8+uTime*3.));if(q.y< -33.)tint=mix(tint,vec3(.88,.92,.84),.13+.08*sin(q.x*.7+uTime));gl_Position=projectionMatrix*viewMatrix*p;}`,fragmentShader:`
 uniform sampler2D uRipple; uniform float uTime; uniform vec3 uCam; uniform vec3 uFog; varying vec3 worldP; varying vec3 nrm; varying vec3 tint;
 float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
 float noise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hash(i),hash(i+vec2(1.,0.)),f.x),mix(hash(i+vec2(0.,1.)),hash(i+vec2(1.,1.)),f.x),f.y);}
@@ -182,9 +193,9 @@ col=mix(col,vec3(.83,.91,.88),white);gl_FragColor=vec4(col,1.);
 }`});
 const curl=mesh(curlGeo,curlMat);curl.frustumCulled=false;
 function curlPoint(wx,u,id){let a=peel(wx,id),h=waveHeight(wx,t,id),base=waveCenter(id,wx);let theta=u*(.04+2.13*a);let reach=(.12+h*.65*a)*Math.sin(theta);let drop=(.02+h*.40*a)*(1-Math.cos(theta));return [wx,h+.07-drop,base-reach]}
-function updateCurl(cx){const first=waveId(cx,SHORE)-1;for(let band=0;band<lipBands;band++){let id=first+band;for(let i=0;i<=lipCols;i++){let wx=cx-90+i*180/lipCols;for(let j=0;j<=lipRows;j++){let k=(band*lipSize+i*(lipRows+1)+j)*3,p=curlPoint(wx,j/lipRows,id);lipPos[k]=p[0];lipPos[k+1]=p[1];lipPos[k+2]=p[2]}}}curlGeo.attributes.position.needsUpdate=true;curlGeo.computeVertexNormals();curlMat.uniforms.uTime.value=t}
+function updateCurl(cx){const first=waveId(cx,SHORE)-1;for(let band=0;band<lipBands;band++){let id=first+band;for(let i=0;i<=lipCols;i++){let wx=cx-90+i*180/lipCols,a=peel(wx,id),h=waveHeight(wx,t,id),base=waveCenter(id,wx);for(let j=0;j<=lipRows;j++){let k=(band*lipSize+i*(lipRows+1)+j)*3,theta=j/lipRows*(.04+2.13*a);lipPos[k]=wx;lipPos[k+1]=h+.07-(.02+h*.40*a)*(1-Math.cos(theta));lipPos[k+2]=base-(.12+h*.65*a)*Math.sin(theta)}}}curlGeo.attributes.position.needsUpdate=true;curlGeo.computeVertexNormals();curlMat.uniforms.uTime.value=t}
 const foamGeo=new T.BufferGeometry();const foamN=2200,fp=new Float32Array(foamN*3);foamGeo.setAttribute('position',new T.BufferAttribute(fp,3));const foamSprite=texture(32,(g,n)=>{const a=g.createRadialGradient(16,16,1,16,16,15);a.addColorStop(0,"rgba(255,255,245,.95)");a.addColorStop(.45,"rgba(255,255,245,.68)");a.addColorStop(1,"rgba(255,255,245,0)");g.fillStyle=a;g.fillRect(0,0,n,n)});const foam=new T.Points(foamGeo,new T.PointsMaterial({map:foamSprite,color:0xf5f6e4,size:.36,transparent:true,opacity:.77,depthWrite:false,sizeAttenuation:true}));foam.frustumCulled=false;scene.add(foam);const foamSeed=Array.from({length:foamN},()=>[rand(),rand(),rand()]);
-function updateSea(cx){updateCurl(cx);water.position.x=cx;water.position.z=28;for(let i=0;i<wp.count;i++){let wx=wp.getX(i)+cx,wz=wp.getZ(i)+28,id=waveId(wx,wz),q=waveQ(wx,wz,t,id),h=heightAt(wx,wz);wp.setY(i,h);let v=clamp(h/4.5,0,1);c.copy(deep).lerp(face,v);if(Math.abs(q)<1.4)c.lerp(lip,.32+.15*Math.sin(wx*.8+t*3));if(wz< -33)c.lerp(foamCol,.13+.08*Math.sin(wx*.7+t));c.multiplyScalar(.94+.06*Math.sin(wx*1.7+wz*1.3));colors[i*3]=c.r;colors[i*3+1]=c.g;colors[i*3+2]=c.b}wp.needsUpdate=true;waterGeo.attributes.color.needsUpdate=true;waterGeo.computeVertexNormals();
+function updateSea(cx){updateCurl(cx);water.position.x=cx;water.position.z=28;
 for(let i=0;i<foamN;i++){let [a,b,e]=foamSeed[i],wx=cx+(a-.5)*180;let id=waveId(wx,SHORE)+Math.floor(b*5),p=curlPoint(wx,.75+e*.25,id),strength=peel(wx,id);if(i%5===0){let wz=SHORE+Math.sin(wx*.2+t*1.4)*2+b*4;fp[i*3]=wx;fp[i*3+1]=heightAt(wx,wz)+.1;fp[i*3+2]=wz}else{fp[i*3]=wx;fp[i*3+1]=strength>.14?p[1]+e*.45*strength:-200;fp[i*3+2]=p[2]-e*.8*strength}}foamGeo.attributes.position.needsUpdate=true}
 const rider=new T.Group();scene.add(rider);const board=new T.Group();rider.add(board);const deck=mat(0xe4c26c),edge=mat(0x2e6c72),stripe=mat(0xc66d3c);
 const boardShape=new T.Shape();boardShape.moveTo(1.4,0);boardShape.quadraticCurveTo(.8,.39,-.1,.34);boardShape.quadraticCurveTo(-.95,.32,-1.18,.16);boardShape.lineTo(-1.18,-.16);boardShape.quadraticCurveTo(-.95,-.32,-.1,-.34);boardShape.quadraticCurveTo(.8,-.39,1.4,0);
@@ -243,7 +254,7 @@ if(phase==='paddle'){
 let norm=Math.hypot(sx,sz)||1,spd=boost?5.8:3.8;vx=mix(vx,sx/norm*spd,1-Math.exp(-dt*5));vz=mix(vz,sz/norm*spd,1-Math.exp(-dt*5));x+=vx*dt;z+=vz*dt;v=Math.hypot(vx,vz);
 if(v>.2){let desired=-Math.atan2(vz,vx);heading+=Math.atan2(Math.sin(desired-heading),Math.cos(desired-heading))*(1-Math.exp(-dt*6))}
 if(pressed.has('KeyC')){dive=.95;shout('DUCK DIVE',1)}
-if(pressed.has('Space')&&!dive){let id=waveId(x,z),q=waveQ(x,z,t,id),h=waveHeight(x,t,id);if(q>=-9.3&&q<=1.1&&h>1.15){activeWave=id;dir=sx<0?-1:1;vx=dir*6;vz=-WAVE_SPEED;v=7.2;phase='ride';standTime=0;rideTime=0;balance=1;turnEnergy=0;combo=0;wakeTrail=[];shout('TAKE OFF!',1.4);ping()}else{shout('AGUARDE UMA ONDA • REME PARA A CRISTA',2)}}
+if(pressed.has('Space')&&!dive){let id=waveId(x,z),q=waveQ(x,z,t,id),h=waveHeight(x,t,id);if(q>=-9.3&&q<=1.1&&h>1.15){activeWave=id;dir=sx<0?-1:1;vx=dir*6;vz=-WAVE_SPEED;v=7.2;phase='ride';standTime=0;rideTime=0;lastQ=q;balance=1;turnEnergy=0;combo=0;wakeTrail=[];shout('TAKE OFF!',1.4);ping()}else{shout('AGUARDE UMA ONDA • REME PARA A CRISTA',2)}}
 }else if(phase==='wipe'){wipeTime-=dt;vx*=Math.exp(-dt*2);vz=mix(vz,-.9,dt);x+=vx*dt;z+=vz*dt;if(wipeTime<=0){phase='paddle';v=0;vx=0;vz=0;balance=1;spin=0;air=0;wakeTrail=[];shout('REME PARA PEGAR OUTRA ONDA',2)}}
 else if(phase==='ride'){
 standTime+=dt;rideTime+=dt;let q=waveQ(x,z,t,activeWave),h=waveHeight(x,t,activeWave);
@@ -261,7 +272,7 @@ if(air>0){let turn=(keys.has('KeyD')?1:0)-(keys.has('KeyA')?1:0);spin+=turn*dt*5
 else if(phase==='ride'){
 let danger=q>1.2||q<-9.6||h<.65;balance=clamp(balance+dt*(danger?-.75:.32)-Math.abs(vz+WAVE_SPEED)*dt*.018,0,1);
 let barrel=q>-4.7&&q<-1.2&&peel(x,activeWave)>.68;if(barrel&&v>4){combo+=dt;if(combo>1.2){setScore(220);shout('TUBE RIDE +220',1.0);combo=0}}else combo=0;
-if(lastQ<-7.3&&q>-6.5&&sz>0&&v>5){setScore(90);shout('BOTTOM TURN +90',1.2)}
+if(lastQ< -6.5&&q>=-6.5&&sz>0&&v>5){setScore(90);shout('BOTTOM TURN +90',1.2)}
 if(lastQ<-1.7&&q>=-1.7&&v>5&&turnCooldown<=0){setScore(125);turnCooldown=.65;shout('TOP TURN +125',1.1)}
 lastQ=q;setScore(dt*(8+v*.7));
 if(q< -12||q>4.0||h<.45){phase='paddle';vx*=.4;vz*=.4;wakeTrail=[];shout('ONDA PERDIDA • REPOSICIONE',1.6)}else if(balance<=0)wipe();
@@ -284,16 +295,15 @@ else{a=V(sign*.245,shoulderY-.08,0);k=V(sign*(.43+.06*b),shoulderY-.29,sign*.07+
 segment(l.upper,a,k);segment(l.lower,k,e);l.joint.position.copy(k);l.end.position.copy(e)}
 for(let i=0;i<320;i++){let p=particles[i];sp[i*3]=p?p.x:0;sp[i*3+1]=p?p.y:-100;sp[i*3+2]=p?p.z:0}sprayGeo.attributes.position.needsUpdate=true}
 function resize(){let scale=Math.min(1,576/innerHeight,1024/innerWidth);renderer.setSize(Math.max(1,Math.floor(innerWidth*scale)),Math.max(1,Math.floor(innerHeight*scale)),false);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix()}addEventListener('resize',resize);resize();
-let last=performance.now(),camX=0,camY=8,camZ=9,frame=0,lastState='';
-function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/1000);last=now;
-if(state!=='paused'&&state!=='finished')t+=dt;
-if(state==='playing')simulate(dt);else if(state==='menu'){x=Math.sin(t*.23)*9;activeWave=waveId(x,8);z=waveCenter(activeWave,x)-4.8;v=10;phase='ride';vx=8;vz=-WAVE_SPEED;heading=0}
-if(state!=='paused'&&state!=='finished'||frame===0)updateSea(x);frame++;pose(dt);updateWake();
+let last=performance.now(),camX=0,camY=8,camZ=9,frame=0,lastState='',acc=0;
+function loop(now){requestAnimationFrame(loop);const dt=Math.min(.12,(now-last)/1000);last=now;
+if(state==='playing'){acc+=dt;let first=true;while(acc>=1/60&&state==='playing'){t+=1/60;simulate(1/60);acc-=1/60;if(first){pressed.clear();first=false}}}else{acc=0;if(state==='menu')t+=dt}if(state==='menu'){x=Math.sin(t*.23)*9;activeWave=waveId(x,8);z=waveCenter(activeWave,x)-4.8;v=10;phase='ride';vx=8;vz=-WAVE_SPEED;heading=0}
+water.position.x=x;water.position.z=28;if((state!=='paused'&&state!=='finished'&&frame%2===0)||frame===0)updateSea(x);frame++;pose(dt);updateWake();
 const attract=state==='menu',paddling=phase==='paddle';let targetX=x+(attract?-1.8:paddling?-3.5:-3.1*dir),targetY=heightAt(x,z)+(attract?2.6:paddling?4.7:3.25)+air*.38,targetZ=z-(attract?8.5:paddling?10:8.2);targetY=Math.max(targetY,heightAt(targetX,targetZ)+1.4);
 let k=1-Math.exp(-dt*5);if(Math.abs(targetX-camX)>70||lastState!==state){camX=targetX;camY=targetY;camZ=targetZ;k=1}lastState=state;
 camX=mix(camX,targetX,k);camY=mix(camY,targetY,k);camZ=mix(camZ,targetZ,k);camera.position.set(camX,camY,camZ);
 camera.lookAt(x+(attract?2.8:dir*1.7),heightAt(x,z)+(attract?1.25:1.15)+air*.35,z+(attract?1.1:1.8));
 sky.position.copy(camera.position);farSea.position.x=x;seaMat.uniforms.uTime.value=t;seaMat.uniforms.uCam.value.copy(camera.position);curlMat.uniforms.uCam.value.copy(camera.position);renderer.render(scene,camera);
-$('speed').style.width=(v/20*100)+'%';$('bal').style.width=(balance*100)+'%';$('score').textContent=String(Math.floor(score)).padStart(6,'0');$('best').textContent='BEST '+record;$('timer').textContent=mode==='heat'?Math.ceil(Math.max(0,90-elapsed))+' SEC':'FREE SURF';$('call').textContent=callTime>0?call:'';$('rideStatus').textContent=phase==='ride'?(air>0?'AERIAL':'ON THE WAVE'):phase==='wipe'?'WIPEOUT':dive>0?'DUCK DIVE':'REMADA LIVRE';let near=waveId(x,z),q=waveQ(x,z,t,near),wh=waveHeight(x,t,near);$('waveStatus').textContent='SWELL '+wh.toFixed(1)+'m'+(phase==='paddle'&&q>=-9.3&&q<=1.1&&wh>1.15?' / TAKE OFF!':'');pressed.clear()}requestAnimationFrame(loop);
+$('speed').style.width=(v/20*100)+'%';$('bal').style.width=(balance*100)+'%';$('score').textContent=String(Math.floor(score)).padStart(6,'0');$('best').textContent='BEST '+record;$('timer').textContent=mode==='heat'?Math.ceil(Math.max(0,90-elapsed))+' SEC':'FREE SURF';$('call').textContent=callTime>0?call:'';$('rideStatus').textContent=phase==='ride'?(air>0?'AERIAL':'ON THE WAVE'):phase==='wipe'?'WIPEOUT':dive>0?'DUCK DIVE':'REMADA LIVRE';let near=waveId(x,z),q=waveQ(x,z,t,near),wh=waveHeight(x,t,near);$('waveStatus').textContent='SWELL '+wh.toFixed(1)+'m'+(phase==='paddle'&&q>=-9.3&&q<=1.1&&wh>1.15?' / TAKE OFF!':'');if(state!=='playing')pressed.clear()}requestAnimationFrame(loop);
 })();
 </script></body></html>
