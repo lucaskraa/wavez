@@ -1,27 +1,19 @@
-# WAVEZ — Breakwater
+# WAVEZ — Summer 2004
 
-Build 0.11 — jogo de surfe 3D para navegador, inspirado nos jogos de esportes de 2002–2005. Praia do Farol é fictícia.
+Build 0.17. Jogo experimental de surfe 3D para navegador, ambientado numa representação fictícia de Matinhos (PR), inspirado na cultura surf dos anos 2000.
 
 ## Jogar
-Abra `index.html` em um navegador com WebGL 2 e aceleração gráfica. O motor é autônomo, sem CDN ou outras bibliotecas externas. Se usar GitHub Pages, configure a publicação a partir de `main` e da raiz do repositório.
+[GitHub Pages](https://lucaskraa.github.io/wavez/summer-2004.html). Se estiver vendo uma versão anterior, baixe `index.html` do branch `main` e abra o arquivo no navegador. Requer WebGL 2; a capa fotográfica usa uma imagem externa do Wikimedia Commons.
 
-## Casa de praia
-Ao iniciar qualquer modo, o jogador aparece na casa amarela do Farol. Escolha camiseta, bermuda, prancha, boné ou óculos e acessórios; as escolhas são persistidas localmente. Use **Pegar a prancha e ir ao mar** para assistir à caminhada em primeira pessoa (aprox. 12 segundos), ou pule a introdução. O cronômetro começa apenas na água. O menu de pausa permite voltar à casa e trocar o equipamento.
+## Fluxo
+Menu com capa estática → casa → escolha de roupas, calças, prancha, cabelo, chinelos e tornozeleira independente → introdução em primeira pessoa → retirar chinelos na areia → caminhada controlável → entrar no mar. A sessão de 90 segundos começa na água.
 
 ## Controles
-- Setas: remada, direção e linha da onda.
-- Shift: impulso.
-- Espaço: take off / aéreo.
-- A / D: giro no ar.
-- X: cutback.
-- C: mergulho / agachar.
-- Z: sair da onda.
-- V: alternar entre três câmeras.
-- R: reiniciar; Esc: pausa.
+- Setas: andar na praia, remar e controlar a prancha.
+- Shift: impulso; Espaço: entrar no mar perto da água, take off ou aéreo.
+- A/D: giro aéreo; X: cutback; C: mergulho/agachar; Z: sair da onda.
+- V: câmera; R: reiniciar; Esc: pausa.
+- Farol FM 04: reggae instrumental original sintetizado a 72 BPM. O botão da casa ativa o áudio após clique, conforme as políticas de reprodução do navegador.
 
-Surfe livre e sessão de 90 segundos. O menu permite alternar áudio e resolução. Controles de toque disponíveis.
-
-## Validação
-A lógica de jogo passou em 16 verificações automatizadas com o ambiente WebGL simulado. Os shaders GLSL ES foram compilados e quadros reais foram renderizados por OpenGL ES 3.2 (Mesa llvmpipe). A execução WebGL 2 no navegador de teste estava indisponível; desempenho no navegador real e equivalência visual a um jogo comercial de PS2 ainda não foram confirmados.
-
-A atualização 0.11 passou em 12 verificações de interface, persistência e transição de cenas usando WebGL simulado. A inspeção visual da nova casa e da caminhada em um navegador real permanece pendente.
+## Validação e limitações
+A lógica de interface, acessórios, introdução, retirada de chinelos, caminhada e entrada na água passou em testes automatizados com WebGL simulado. Também foram testadas a geração estéreo do áudio e a ativação simulada das duas fontes. A renderização real e a publicação do GitHub Pages não puderam ser verificadas neste ambiente. O modelo procedural e as animações ainda não têm qualidade comercial de PS2. A foto da capa foi feita no Havaí por Cpl. Megan L. Stiner (2004), em domínio público nos EUA, não em Matinhos. https://commons.wikimedia.org/wiki/File:Surfing_in_Hawaii.jpg
