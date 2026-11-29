@@ -146,6 +146,9 @@ float dist=length(uCam-worldP);col=mix(col,uFog,1.-exp(-dist*dist*.00003025));
 gl_FragColor=vec4(col,1.);
 #include <colorspace_fragment>
 }`,side:T.DoubleSide});const water=mesh(waterGeo,seaMat);water.frustumCulled=false;
+// Distant ocean fills the horizon outside the high-detail playable mesh.
+const farSeaGeo=new T.PlaneGeometry(780,780);farSeaGeo.rotateX(-Math.PI/2);
+const farSea=mesh(farSeaGeo,new T.MeshBasicMaterial({color:0x5696ab}));farSea.position.y=-.28;farSea.material.fog=true;
 const deep=new T.Color(0x176682),face=new T.Color(0x219d99),lip=new T.Color(0x98d8c1),foamCol=new T.Color(0xf1f5e9),c=new T.Color();
 // Continuous curling lip: a connected, double-sided curved sheet. Its cross-section extends
 // over the face and descends towards the trough, with a progressive peel along the wave.
@@ -244,11 +247,11 @@ function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/
 if(state!=='paused'&&state!=='finished')t+=dt;
 if(state==='playing')simulate(dt);else if(state==='menu'){x=Math.sin(t*.17)*5;z=crestAt(x)-4.0+Math.sin(t*.6)*.45;v=10;phase='ride';vz=Math.cos(t*.6)*.5}
 if(frame++%2===0)updateSea(x);pose(dt);updateWake();
-const attract=state==='menu';let targetX=x+(attract?1.8:-4.7),targetY=heightAt(x,z)+(attract?1.8:2.35)+air*.38,targetZ=z-(attract?6.5:6.4);
+const attract=state==='menu';let targetX=x+(attract?-1.8:-4.7),targetY=heightAt(x,z)+(attract?1.8:2.35)+air*.38,targetZ=z-(attract?6.5:6.4);
 let k=1-Math.exp(-dt*5);if(Math.abs(targetX-camX)>70||lastState!==state){camX=targetX;camY=targetY;camZ=targetZ;k=1}lastState=state;
 camX=mix(camX,targetX,k);camY=mix(camY,targetY,k);camZ=mix(camZ,targetZ,k);camera.position.set(camX,camY,camZ);
-camera.lookAt(x+(attract?-2.0:1.25),heightAt(x,z)+(attract?1.25:.95)+air*.35,z+(attract?.85:.7));
-sky.position.copy(camera.position);seaMat.uniforms.uTime.value=t;seaMat.uniforms.uCam.value.copy(camera.position);curlMat.uniforms.uCam.value.copy(camera.position);renderer.render(scene,camera);
+camera.lookAt(x+(attract?2.8:1.25),heightAt(x,z)+(attract?1.25:.95)+air*.35,z+(attract?.85:.7));
+sky.position.copy(camera.position);farSea.position.x=x;seaMat.uniforms.uTime.value=t;seaMat.uniforms.uCam.value.copy(camera.position);curlMat.uniforms.uCam.value.copy(camera.position);renderer.render(scene,camera);
 $('speed').style.width=(v/20*100)+'%';$('bal').style.width=(balance*100)+'%';$('score').textContent=String(Math.floor(score)).padStart(6,'0');$('best').textContent='BEST '+record;$('timer').textContent=mode==='heat'?Math.ceil(Math.max(0,90-elapsed))+' SEC':'FREE SURF';$('call').textContent=callTime>0?call:'';pressed.clear()}requestAnimationFrame(loop);
 })();
 </script></body></html>
