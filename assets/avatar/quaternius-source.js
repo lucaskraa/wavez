@@ -14,23 +14,56 @@ let spine=[q.hip,avMix(q.hip,q.chest,.31),avMix(q.hip,q.chest,.63),q.chest,q.nec
 for(let i=1;i<=4;i++)bone(i,i+1,spine[i-1],spine[i]);m[0]=m[1];bone(5,6,q.neck,avMix(q.neck,q.head,.68));
 let hf=avUnit(f),hu=avUnit(up);if(state==='play'&&phase!=='beach'){let b=phase==='ride'?sm(.04,.98,stand):0;hf=avUnit(avMix(A(1,0,0),A(.36,0,1),b));hu=A(0,1,0)}let hs=avUnit(cross(hf,hu));hu=avUnit(cross(hs,hf));
 m[6]={A:[-.018,1.65,0],C:q.head,r:[[1,0,0],[0,1,0],[0,0,1]],q:[hf,hu,hs],ratio:1};
-for(let k of [-1,1]){let l=q.limbs.find(v=>v.k===k),i=k===-1?8:32,leg=k===-1?55:60;let handEnd=avAdd(l.hand,avMul(avUnit(sub(l.hand,l.elbow)),.116));bone(i-1,i,avMix(q.chest,q.neck,.65),l.shoulder,[1,0,0],f,false);bone(i,i+1,l.shoulder,l.elbow);bone(i+1,i+2,l.elbow,l.hand);bone(i+2,i+7,l.hand,handEnd,[1,0,0],f,false);for(let b=i+3;b<=i+22;b++)m[b]=m[i+2];bone(leg,leg+1,l.hip,l.knee);bone(leg+1,leg+2,l.knee,l.ankle);bone(leg+2,leg+3,l.ankle,l.toe,[0,1,0],up,false);m[leg+3]=m[leg+2];m[leg+4]=m[leg+2];}return m}
+for(let k of [-1,1]){let l=q.limbs.find(v=>v.k===k),i=k===-1?8:32,leg=k===-1?55:60;let handEnd=avAdd(l.hand,avMul(avUnit(sub(l.hand,l.elbow)),.116));bone(i-1,i,avMix(q.chest,q.neck,.65),l.shoulder,[1,0,0],f,false);bone(i,i+1,l.shoulder,l.elbow);bone(i+1,i+2,l.elbow,l.hand);bone(i+2,i+7,l.hand,handEnd,[1,0,0],f,false);m[i+2].ratio=.85;for(let b=i+3;b<=i+22;b++)m[b]=m[i+2];bone(leg,leg+1,l.hip,l.knee);bone(leg+1,leg+2,l.knee,l.ankle);bone(leg+2,leg+3,l.ankle,l.toe,[0,1,0],up,false);m[leg+3]=m[leg+2];m[leg+4]=m[leg+2];}return m}
 function srcLoad(part,id){let raw=srcDecode(part.data),d=new DataView(raw.buffer,raw.byteOffset,raw.byteLength),count=part.n,p=new Float32Array(count*3),n=new Float32Array(count*3),joints=new Uint8Array(count*4),weights=new Float32Array(count*4),ix=new Uint16Array(part.tri*3);
 for(let i=0;i<count;i++){let o=i*20,sum=0;for(let k=0;k<3;k++){p[i*3+k]=d.getInt16(o+k*2,true)/12000;n[i*3+k]=d.getInt16(o+6+k*2,true)/30000}for(let k=0;k<4;k++)sum+=raw[o+16+k];for(let k=0;k<4;k++){joints[i*4+k]=raw[o+12+k];weights[i*4+k]=raw[o+16+k]/Math.max(sum,1)}}
 for(let i=0;i<ix.length;i++)ix[i]=d.getUint16(count*20+i*2,true);
-let groups=new Map(),uv=new Float32Array(count*3),pos=new Float32Array(p.length),nor=new Float32Array(p.length),vb=gl.createBuffer(),nb=gl.createBuffer(),ub=gl.createBuffer();
+let groups=new Map(),uv=new Float32Array(count*3),pos=new Float32Array(p.length),nor=new Float32Array(p.length),vb=gl.createBuffer(),nb=gl.createBuffer(),ub=gl.createBuffer(),rb=gl.createBuffer();
 for(let [b,arr] of [[vb,pos],[nb,nor],[ub,uv]]){gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,arr.byteLength,gl.DYNAMIC_DRAW)}
-return{id,p,n,joints,weights,ix,groups,uv,pos,nor,vb,nb,ub}}
+gl.bindBuffer(gl.ARRAY_BUFFER,rb);gl.bufferData(gl.ARRAY_BUFFER,p,gl.STATIC_DRAW);let vao=gl.createVertexArray();gl.bindVertexArray(vao);for(let [slot,buffer] of [[0,vb],[1,nb],[5,rb]]){gl.bindBuffer(gl.ARRAY_BUFFER,buffer);gl.enableVertexAttribArray(slot);gl.vertexAttribPointer(slot,3,gl.FLOAT,false,0,0)}let ib=gl.createBuffer();gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,ib);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,new Uint32Array(ix),gl.STATIC_DRAW);return{id,p,n,joints,weights,ix,groups,uv,pos,nor,vb,nb,ub,rb,vao,ib,count:ix.length}}
 const srcParts=sourcePacked.map(srcLoad);
 function srcZone(x,y,z){let a=Math.abs(z);if(y>1.565&&a<.15)return 'face';if(y>1.48&&a<.14)return 'skin';if(y<1.015&&y>.10&&(longPants()?y>.115:y>.53))return 'pants';if(gear.top!==0&&y>=1.015&&((a<.20&&y<1.485)||(sleeved()&&a>=.17&&a<(gear.top===7?.68:.36)&&y<1.55&&y>1.28)||(gear.top===5&&a<.21&&y<1.49)))return 'shirt';return 'skin'}
 function srcGroups(part){let key=part.id?String(part.id):gear.top+':'+gear.short;if(part.key===key)return;part.key=key;for(let g of part.groups.values()){gl.deleteBuffer(g.ib);gl.deleteVertexArray(g.vao)}part.groups.clear();
 let ix=part.ix,b=part.p,by={};for(let i=0;i<ix.length;i+=3){let a=ix[i]*3,c=ix[i+1]*3,e=ix[i+2]*3,zone=part.id===1?'brow':part.id===2?'eye':srcZone((b[a]+b[c]+b[e])/3,(b[a+1]+b[c+1]+b[e+1])/3,(b[a+2]+b[c+2]+b[e+2])/3);(by[zone]??=[]).push(ix[i],ix[i+1],ix[i+2])}
 for(let [zone,indices] of Object.entries(by)){let vao=gl.createVertexArray();gl.bindVertexArray(vao);for(let [slot,buf] of [[0,part.vb],[1,part.nb],[4,part.ub]]){gl.bindBuffer(gl.ARRAY_BUFFER,buf);gl.enableVertexAttribArray(slot);gl.vertexAttribPointer(slot,3,gl.FLOAT,false,0,0)}let ib=gl.createBuffer();gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,ib);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,new Uint32Array(indices),gl.STATIC_DRAW);part.groups.set(zone,{vao,ib,count:indices.length})}}
-function srcGarment(x,y,z,zone){let a=Math.abs(z),sg=Math.sign(z)||1;if(zone==='shirt'){let loose=[2,4,6,7,8].includes(gear.top),arm=sm(.18,.35,a);if(arm<.99){let target=.108+.014*sm(1.05,1.36,y);x=lerp(x,Math.sign(x+.015)*target-.015,loose?.52:.20);z*=loose?1.09:1.025}if(arm>.01){let center=1.456,rad=loose?.026:.012;let dy=y-center,dx=x+.07,l=Math.hypot(dx,dy)||1;x+=dx/l*rad*arm;y+=dy/l*rad*arm}}else if(zone==='pants'){let center=.114*sg,dy=z-center,loose=gear.short>=5?.045:.020,dist=Math.hypot(x+.035,dy)||1;if(y<.91){let r=loose*(longPants()?1:.75);x+=(x+.035)/dist*r;z+=dy/dist*r}else{x*=1.08;z*=1.08}}return[x,y,z]}
+function srcGarment(x,y,z,zone){
+let a=Math.abs(z),sg=Math.sign(z)||1,ox=x,oy=y,oz=z,arm=sm(.155,.285,a)*sm(1.20,1.38,y);
+let sleeve=sleeved(),loose=[2,4,6,7,8].includes(gear.top),long=longPants();
+// A narrower shoulder and arm silhouette; shape changes blend continuously at the shoulder.
+if(arm>.0001){let ax=x+.065,ay=y-1.456,r=Math.hypot(ax,ay),thin=1-.24*arm*(1-sm(.64,.76,a));x=-.065+ax*thin;y=1.456+ay*thin;if(gear.top&&sleeve){let sleeveEnd=gear.top===7?.685:.36,f=sm(.17,.23,a)*(1-sm(sleeveEnd-.025,sleeveEnd+.018,a)),desired=loose?.073:.060;let k=cl((desired-Math.hypot(x+.065,y-1.456))/Math.max(.01,r),-.25,.55)*f*.83;x+=(x+.065)*k;y+=(y-1.456)*k}}
+// A relaxed T-shirt drape, with a waist that does not follow abdominal muscle lines.
+if(gear.top&&oy>1.00&&oy<1.52&&a<.255){let f=(1-arm)*sm(.995,1.038,oy)*(1-sm(1.43,1.53,oy));let rx=.108+.010*sm(1.04,1.36,oy),rz=.169+.021*sm(1.06,1.40,oy),ux=(ox+.015)/rx,uz=oz/rz,rr=Math.hypot(ux,uz)||1;let fit=loose?.81:.38;x=lerp(x,-.015+ux/rr*rx,f*fit);z=lerp(z,uz/rr*rz,f*fit)}
+// Straight, fuller trousers with a flat front and relaxed knee; no inflated thighs.
+if(oy<1.045&&oy>.07){let floor=long?.105:.53,f=sm(floor-.025,floor+.045,oy)*(1-sm(1.00,1.045,oy));if(f>.0001){let centerZ=sg*.114,centerX=lerp(-.077,-.036,sm(.10,.52,oy)),rx=gear.short>=5?.111:.099,rz=gear.short>=5?.109:.096;
+if(long){rx=lerp(rx*.87,rx,sm(.12,.35,oy));rz=lerp(rz*.89,rz,sm(.12,.35,oy))}let cx=(ox-centerX)/rx,cz=(oz-centerZ)/rz,rr=Math.hypot(cx,cz)||1,leg=(1-sm(.78,.94,oy));let fit=gear.short>=5?.80:.52;x=lerp(x,centerX+cx/rr*rx,f*leg*fit);z=lerp(z,centerZ+cz/rr*rz,f*leg*fit);if(oy>.78){let pelvis=sm(.78,.92,oy);x=lerp(x,-.025+(x+.025)*.96,f*pelvis);z*=1+.035*f*pelvis}}}
+return[x,y,z]}
 function srcUpdate(part,trans){let p=part.p,n=part.n,ps=part.pos,ns=part.nor;for(let i=0;i<p.length;i+=3){let x=p[i],y=p[i+1],z=p[i+2],zone=part.id===1?'brow':part.id===2?'eye':srcZone(x,y,z),v=srcGarment(x,y,z,zone),normal=[n[i],n[i+1],n[i+2]],o=[0,0,0],nn=[0,0,0],k=i/3*4;
 for(let j=0;j<4;j++){let w=part.weights[k+j];if(w<.001)continue;let m=trans[part.id?6:part.joints[k+j]];if(!m)throw Error('Missing skin joint');let pp=srcVector(m,sub(v,m.A)),no=srcVector(m,normal,true);for(let b=0;b<3;b++){o[b]+=(pp[b]+m.C[b])*w;nn[b]+=no[b]*w}}
 ps.set(o,i);ns.set(avUnit(nn),i);let u=.5+Math.atan2(z,x+.025)/PI*.5,vv=cl(y,0,1);
 if(zone==='face'){u=cl(.5+z/.25,0,1);vv=cl((y-1.55)/.26,0,1)}else if(zone==='shirt'){vv=cl((y-1.015)/.55,0,1);if(Math.abs(z)>.22){u=.5+Math.atan2(y-1.456,x+.065)/PI*.5;vv=cl((Math.abs(z)-.22)/.45,0,1)}}else if(zone==='pants'){u=.5+Math.atan2(z-Math.sign(z)*.114,x+.035)/PI*.5;vv=cl((y-(longPants()?.10:.53))/(longPants()?.92:.49),0,1)}
 part.uv.set([u,vv,part.id?0:1],i)}
 for(let [buf,arr] of [[part.vb,ps],[part.nb,ns],[part.ub,part.uv]]){gl.bindBuffer(gl.ARRAY_BUFFER,buf);gl.bufferSubData(gl.ARRAY_BUFFER,0,arr)}}
-function drawSourceHuman(q,root){let trans=srcTransforms(q),skin=[.77,.53,.37];for(let part of srcParts){srcGroups(part);srcUpdate(part,trans);for(let [zone,g] of part.groups){let c=skin,sty=3;if(zone==='shirt'){c=outfits.top[gear.top];sty=topStyle()}else if(zone==='pants'){c=outfits.short[gear.short];sty=shortsStyle()}else if(zone==='face'){sty=30}else if(zone==='brow'){c=hairColor();sty=0}else if(zone==='eye'){c=[.86,.84,.77];sty=0}object([0,0,0],[1,1,1],c,sty,0,root,g)}}return trans[6]}
+const sourceSolid=program(`layout(location=0)in vec3 p;layout(location=1)in vec3 n;layout(location=5)in vec3 restP;uniform mat4 VP,M;out vec3 P,N,R;void main(){vec4 w=M*vec4(p,1.);P=w.xyz;N=normalize(mat3(M)*n);R=restP;gl_Position=VP*w;}`,`
+in vec3 P,N,R;out vec4 outC;uniform vec3 eye,skinColor,shirtColor,pantsColor,hairColorU;uniform float partMode,topId,shortId,shirtTile,pantsTile;uniform sampler2D playerAtlas;${common}
+vec3 atlas(vec2 uv,float tile){vec2 base=vec2(mod(tile,4.),floor(tile/4.))*128.;return texture(playerAtlas,(base+1.5+clamp(uv,0.,1.)*125.)/512.).rgb;}
+void main(){vec3 n=normalize(N),light=normalize(vec3(-.35,.82,-.45));float lit=max(dot(n,light),0.);float fill=max(dot(n,normalize(eye-P)),0.);float illumination=.56+.53*lit+.10*fill;
+float x=R.x,y=R.y,z=R.z,a=abs(z);vec3 c=skinColor;float tile=2.;vec2 uv=vec2(.5+atan(z,x+.025)/6.283185,clamp(y,0.,1.));
+if(partMode>.5){c=partMode<1.5?hairColorU:vec3(.82,.80,.72);outC=vec4(haze(c*illumination,P,eye),1.);return;}
+float faceMask=step(1.56,y)*step(a,.15);
+float pantsLow=shortId>8.5?.105:.53;
+float pants=step(pantsLow,y)*step(y,1.025);
+bool sleeves=(topId==1.||topId==2.||topId==4.||topId==6.||topId==7.||topId==8.);
+float neckline=1.507-.047*(1.-smoothstep(.025,.125,a))*smoothstep(.005,.085,x);
+float torso=step(a,.205)*step(y,neckline),sleeve=0.;
+float sleeveEnd=topId==7.?.685:.36;
+if(sleeves)sleeve=step(.165,a)*step(a,sleeveEnd)*step(1.28,y)*step(y,1.56);
+float shirt=step(.5,topId)*step(1.01,y)*max(torso,sleeve);
+if(faceMask>.5){tile=0.;uv=vec2(clamp(.5+z/.25,0.,1.),clamp((y-1.55)/.26,0.,1.));}
+if(pants>.5){c=pantsColor;tile=pantsTile;uv=vec2(.5+atan(z-sign(z)*.114,x+.035)/6.283185,clamp((y-pantsLow)/(1.025-pantsLow),0.,1.));}
+if(shirt>.5){c=shirtColor;tile=shirtTile;uv=vec2(.5+atan(z,x+.025)/6.283185,clamp((y-1.01)/.50,0.,1.));if(a>.205){uv=vec2(.5+atan(y-1.456,x+.065)/6.283185,clamp((a-.205)/(sleeveEnd-.205),0.,1.));}}
+vec3 tex=atlas(uv,tile);c*=mix(vec3(1.),tex,.78)*1.11;
+if(shirt>.5){float collar=(1.-smoothstep(.001,.009,abs(y-neckline)))*step(a,.15);float hem=(1.-smoothstep(.001,.008,abs(y-1.013)));float cuff=sleeves?(1.-smoothstep(.001,.008,abs(a-sleeveEnd))):0.;c*=1.-.23*max(collar,max(hem,cuff));}
+if(pants>.5){float hem=1.-smoothstep(.001,.009,abs(y-pantsLow));float waist=1.-smoothstep(.003,.016,abs(y-1.015));c*=1.-.20*max(hem,waist);if(shortId==10.||shortId==11.){float pocket=step(.60,y)*step(y,.76)*step(.19,a);float edge=max(1.-smoothstep(.001,.006,abs(y-.60)),1.-smoothstep(.001,.006,abs(y-.76)));c*=1.-pocket*.095-edge*pocket*.12;}}
+outC=vec4(haze(c*illumination,P,eye),1.);
+}`);
+function drawSourceHuman(q,root){let trans=srcTransforms(q);gl.useProgram(sourceSolid);gl.uniformMatrix4fv(U(sourceSolid,'VP'),false,VP);gl.uniformMatrix4fv(U(sourceSolid,'M'),false,root);gl.uniform3fv(U(sourceSolid,'eye'),eye);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,playerAtlas);gl.uniform1i(U(sourceSolid,'playerAtlas'),0);gl.uniform3fv(U(sourceSolid,'skinColor'),[.77,.53,.37]);gl.uniform3fv(U(sourceSolid,'shirtColor'),outfits.top[gear.top]);gl.uniform3fv(U(sourceSolid,'pantsColor'),outfits.short[gear.short]);gl.uniform3fv(U(sourceSolid,'hairColorU'),hairColor());gl.uniform1f(U(sourceSolid,'topId'),gear.top);gl.uniform1f(U(sourceSolid,'shortId'),gear.short);gl.uniform1f(U(sourceSolid,'shirtTile'),avatarTile(topStyle()));gl.uniform1f(U(sourceSolid,'pantsTile'),avatarTile(shortsStyle()));for(let part of srcParts){srcUpdate(part,trans);gl.uniform1f(U(sourceSolid,'partMode'),part.id);draw(part)}use(solid);return trans[6]}
