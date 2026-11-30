@@ -20,9 +20,22 @@ if(u<.63){let t=(u-.57)/.06,p=curve([-l,h*.83],[-l-.16*o,h*.79],[-l-.23*o,h*.96]
 if(u<.75){let t=(u-.63)/.12,p=curve([-l*.91,h],[-l*.35,h*1.24],[.1,h*1.18],[.6,h*.95],t);return [...p,(1-t)*.7*o]}
 let t=(u-.75)/.25,q=.6+9.4*t;return [q,h*.95*(1-smooth(0,1,t))**1.35,0]}
 export function makeOcean(THREE,parent){
-const nx=180,nz=96,cells=6,meshes=[], material=new THREE.MeshStandardMaterial({vertexColors:true,side:THREE.DoubleSide,roughness:.38,metalness:.05});
-const light=new THREE.Color('#65b6b3'),deep=new THREE.Color('#164e70'),crestColor=new THREE.Color('#d2e4da'),glass=new THREE.Color('#31978e');
+const nx=96,nz=72,cells=5,meshes=[], material=new THREE.MeshStandardMaterial({vertexColors:true,side:THREE.DoubleSide,roughness:.31,metalness:.04});
+const clock={value:0};material.onBeforeCompile=shader=>{shader.uniforms.wavezClock=clock;shader.vertexShader='varying vec3 wPos;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nwPos=position;');shader.fragmentShader='varying vec3 wPos; uniform float wavezClock;\n'+shader.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
+float d1=sin(wPos.x*4.7+wPos.z*8.4+wavezClock*2.1+1.7*sin(wPos.x*2.5-wPos.z*3.2));
+float d2=sin(wPos.x*11.1-wPos.z*4.1-wavezClock*1.7);
+float d3=sin(wPos.z*27.0+wPos.x*7.0+wavezClock*3.2);
+float ripple=d1*.024+d2*.011+d3*.005;
+float fleck=smoothstep(.78,.97,d1*.63+d2*.37);
+float whitewater=smoothstep(.25,.65,diffuseColor.g-diffuseColor.r*.35)*smoothstep(.15,.4,diffuseColor.r);
+diffuseColor.rgb+=ripple;
+diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.71,.84,.82),fleck*(.05+.28*whitewater));
+float swash=1.-smoothstep(.08,.56,abs(wPos.z+.1+.25*sin(wPos.x*.25+wavezClock*1.7)));
+float bubbles=smoothstep(.08,.68,sin(wPos.x*19.+sin(wPos.z*23.))*sin(wPos.z*25.+wavezClock*3.));
+diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.78,.87,.82),swash*(.22+.68*bubbles));
+`);}; 
+const light=new THREE.Color('#82bdba'),deep=new THREE.Color('#125779'),crestColor=new THREE.Color('#e7f0df'),glass=new THREE.Color('#258c83');
 for(let n=0;n<cells;n++){let geometry=new THREE.BufferGeometry(),count=(nx+1)*(nz+1),pos=new Float32Array(count*3),col=new Float32Array(count*3),index=[];for(let i=0;i<nx;i++)for(let j=0;j<nz;j++){let a=i*(nz+1)+j;index.push(a,a+1,a+nz+1,a+1,a+nz+2,a+nz+1)}geometry.setAttribute('position',new THREE.BufferAttribute(pos,3).setUsage(THREE.DynamicDrawUsage));geometry.setAttribute('color',new THREE.BufferAttribute(col,3).setUsage(THREE.DynamicDrawUsage));geometry.setIndex(index);let m=new THREE.Mesh(geometry,material);m.frustumCulled=false;m.receiveShadow=true;parent.add(m);meshes.push(m)}
 let color=new THREE.Color(),last=-1;
-return {update(t){if(t-last<1/30)return;last=t;let first=Math.floor((t*SPEED)/PERIOD);for(let n=0;n<cells;n++){let id=first+n,m=meshes[n],p=m.geometry.attributes.position,c=m.geometry.attributes.color;for(let i=0;i<=nx;i++){let x=-85+170*i/nx,w=waveInfo(x,0,t,id);for(let j=0;j<=nz;j++){let u=j/nz,[q,y,foam]=section(w,u),edge=1-smooth(7.8,10,Math.abs(q)),z=id*PERIOD-t*SPEED+q+(w.center-(id*PERIOD-t*SPEED))*edge,k=i*(nz+1)+j;let shore=smooth(-.8,.4,z);y=-.045+(y+rip(x,z,t)*smooth(1,6,z))*shore;let swash=.045*Math.sin(t*1.75+x*.17)*(1-smooth(0,3,z));y+=swash;if(z<-.85)y=-.5;p.setXYZ(k,x,y,z);let shallow=1-smooth(1,20,z),filament=.5+.5*Math.sin(x*9.7+z*12.1+2*Math.sin(x*3.8-z*4.2+t));let white=(foam*(.4+.6*filament))*smooth(.35,1.4,w.h);white=Math.max(white,(1-smooth(.05,.55,Math.abs(z-.1-.24*Math.sin(t*1.8+x*.18))))*(.48+.35*filament));color.copy(deep).lerp(light,shallow*.70);color.lerp(glass,smooth(.16,1.5,y)*.65);color.multiplyScalar(.94+.10*filament);color.lerp(crestColor,clamp(white,0,.95));c.setXYZ(k,color.r,color.g,color.b)}}p.needsUpdate=c.needsUpdate=true;m.geometry.computeVertexNormals()}}}
+return {update(t){if(t-last<1/24)return;last=t;clock.value=t;let first=Math.floor((t*SPEED)/PERIOD);for(let n=0;n<cells;n++){let id=first+n,m=meshes[n],p=m.geometry.attributes.position,c=m.geometry.attributes.color;for(let i=0;i<=nx;i++){let x=-85+170*i/nx,w=waveInfo(x,0,t,id);for(let j=0;j<=nz;j++){let u=j/nz,[q,y,foam]=section(w,u),edge=1-smooth(7.8,10,Math.abs(q)),z=id*PERIOD-t*SPEED+q+(w.center-(id*PERIOD-t*SPEED))*edge,k=i*(nz+1)+j;let shore=smooth(-1.1,.4,z);y=-.045+(y+rip(x,z,t)*smooth(1,6,z))*shore;let swash=.045*Math.sin(t*1.75+x*.17)*(1-smooth(0,3,z));y+=swash;if(z< -1.65)y=-.35;p.setXYZ(k,x,y,z);let shallow=1-smooth(1,20,z),filament=.5+.5*Math.sin(x*9.7+z*12.1+2*Math.sin(x*3.8-z*4.2+t));let white=(foam*(.4+.6*filament))*smooth(.35,1.4,w.h);white=Math.max(white,(1-smooth(.05,.55,Math.abs(z-.1-.24*Math.sin(t*1.8+x*.18))))*(.48+.35*filament));color.copy(deep).lerp(light,shallow*.70);color.lerp(glass,smooth(.16,1.5,y)*.65);color.multiplyScalar(.94+.10*filament);color.lerp(crestColor,clamp(white,0,.95));c.setXYZ(k,color.r,color.g,color.b)}}p.needsUpdate=c.needsUpdate=true;m.geometry.computeVertexNormals()}}}
 }
