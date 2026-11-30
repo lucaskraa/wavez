@@ -629,7 +629,7 @@ function prepareImportedRider(THREE,asset){
   if(bones.length){for(let b of bones){let id=riderBoneId(b.name);if(id>=0&&!rest.has(id))rest.set(id,cv(b.getWorldPosition(new THREE.Vector3())));}}
   let fallback=kind===1?6:kind===3?4:kind===2?1:3,anc=o.parent;while(anc){let id=riderBoneId(anc.name);if(id>=0){fallback=id;break;}anc=anc.parent;}
   for(let i=0;i<pos.count;i++){v.fromBufferAttribute(pos,i).applyMatrix4(o.matrixWorld);p.set(cv(v),i*3);if(normal)v.fromBufferAttribute(normal,i).applyMatrix3(N).normalize();else v.set(0,1,0);n.set(cn(v),i*3);texUV.set([uv?uv.getX(i):0,uv?uv.getY(i):0,0],i*3);
-   let sum=0;for(let k=0;k<4;k++){let bone=skinI&&skinW?bones[skinI.getComponent(i,k)]:null,id=bone?riderBoneId(bone.name):fallback,w=skinI&&skinW?skinW.getComponent(i,k):(k===0?1:0);while(id<0&&bone?.parent){bone=bone.parent;id=riderBoneId(bone.name)}joints[i*4+k]=id<0?fallback:id;weights[i*4+k]=w;sum+=w;}if(sum<.001){weights[i*4]=1;sum=1;}for(let k=0;k<4;k++)weights[i*4+k]/=sum;}
+   let sum=0;for(let k=0;k<4;k++){let bone=skinI&&skinW?bones[(k===0?skinI.getX(i):k===1?skinI.getY(i):k===2?skinI.getZ(i):skinI.getW(i))]:null,id=bone?riderBoneId(bone.name):fallback,w=skinI&&skinW?(k===0?skinW.getX(i):k===1?skinW.getY(i):k===2?skinW.getZ(i):skinW.getW(i)):(k===0?1:0);while(id<0&&bone?.parent){bone=bone.parent;id=riderBoneId(bone.name)}joints[i*4+k]=id<0?fallback:id;weights[i*4+k]=w;sum+=w;}if(sum<.001){weights[i*4]=1;sum=1;}for(let k=0;k<4;k++)weights[i*4+k]/=sum;}
   let ix=geo.index?Uint32Array.from(geo.index.array):Uint32Array.from({length:pos.count},(_,i)=>i);let vao=gl.createVertexArray();gl.bindVertexArray(vao);
   let pb=gl.createBuffer(),nb=gl.createBuffer(),ub=gl.createBuffer(),rb=gl.createBuffer(),ib=gl.createBuffer();
   for(let [loc,b,a,usage] of [[0,pb,p,gl.DYNAMIC_DRAW],[1,nb,n,gl.DYNAMIC_DRAW],[4,ub,texUV,gl.STATIC_DRAW],[5,rb,p,gl.STATIC_DRAW]]){gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,a,usage);gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,3,gl.FLOAT,false,0,0);}
@@ -645,7 +645,7 @@ function prepareImportedRider(THREE,asset){
 function motionLibrary(THREE,g){
  let bones=new Map();g.scene.traverse(o=>{let id=riderBoneId(o.name);if(id>=0&&!bones.has(id))bones.set(id,o);});
  if(!bones.has(1)||!bones.has(6)||!bones.has(55))throw Error('Incompatible animation rig');
- g.scene.updateMatrixWorld(true);let h=bones.get(6).getWorldPosition(new THREE.Vector3()).y-bones.get(57).getWorldPosition(new THREE.Vector3()).y;if(!Number.isFinite(h)||Math.abs(h)<.05)h=1.55;
+ g.scene.updateMatrixWorld(true);let h=bones.get(6).getWorldPosition(new THREE.Vector3()).y-(bones.get(57)||bones.get(55)).getWorldPosition(new THREE.Vector3()).y;if(!Number.isFinite(h)||Math.abs(h)<.05)h=1.55;
  let clips=new Map(g.animations.map(c=>[c.name.toLowerCase().replace(/[^a-z0-9]/g,''),c]));
  if(!clips.size)throw Error('No animation clips');
  return {THREE,scene:g.scene,bones,clips,mixer:new THREE.AnimationMixer(g.scene),current:null,action:null,scale:1.54/Math.abs(h)};
@@ -686,7 +686,7 @@ function drawImportedRider(q,root,shoes){
  q=importPose(q);
  const trans=srcTransforms(q),rest=riderAsset.rig.rest;
  const mat=trans.map((m,id)=>{
-   let from=rest.get(id)||sourceRest[id]||m.A;
+   let pivot=trans.indexOf(m),from=rest.get(pivot)||rest.get(id)||sourceRest[pivot]||m.A;
    // Preserve imported model's relative anatomical offsets, with the old rig used only as the pose driver.
    let a=srcVector(m,[1,0,0]),b=srcVector(m,[0,1,0]),c=srcVector(m,[0,0,1]),center=m.C;
    if(id===6)center=q.head;
@@ -726,7 +726,7 @@ async function loadImportedRider(){
 }
 
 function drawAvatar(q,root,shoes=false){
-if(drawImportedRider(q,root,shoes))return;
+if(riderAsset.ready&&riderAsset.enabled){try{if(drawImportedRider(q,root,shoes))return;}catch(e){riderAsset.ready=false;riderAsset.status='error';riderAsset.failure=String(e);riderNotice();console.warn('WAVEZ external rider render failed',e);use(solid);}}
 let skin=[.77,.53,.37],hair=hairColor(),front=q.front;
 const B=(p,scale,col,sty=0,shape=ball,m=null)=>object([0,0,0],[1,1,1],col,sty,0,m||mul(root,model(p,scale,0)),shape);
 const line=(a,b,r,col,sty=0)=>segment(avTransform(root,a),avTransform(root,b),r,col,sty);
