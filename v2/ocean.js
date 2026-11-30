@@ -1,10 +1,28 @@
-// WAVEZ 2.0.5 / South Atlantic swell, shared by gameplay and geometry.
+// WAVEZ visual review: continuous parametric water, one connected surface per swell.
 export const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 export const smooth=(a,b,x)=>{const t=clamp((x-a)/(b-a),0,1);return t*t*(3-2*t)};
-export const PERIOD=20, SPEED=1.65;
-export function crest(id,x,t){return id*PERIOD-t*SPEED+1.15*Math.sin(x*.075+id*.8)}
-export function nearestWave(x,z,t){return Math.round((z+t*SPEED-1.15*Math.sin(x*.075))/PERIOD)}
-export function waveInfo(x,z,t,id=nearestWave(x,z,t)){let center=crest(id,x,t),q=z-center,h=(2.15+.35*Math.sin(id*1.7)+.28*Math.sin(x*.11+id))*smooth(2,12,center)*(1-.52*smooth(34,78,center)),open=smooth(.20,.78,.5+.5*Math.sin(x*.13-id*.9+t*.18));return {id,center,q,h,open,tube:open>.50&&h>1.2&&q>-2.05&&q<-.95}}
-export function height(x,z,t){let w=waveInfo(x,z,t),q=w.q,face=q<0?Math.pow(clamp((q+5.8)/5.8,0,1),3.8):Math.pow(1-smooth(0,8,q),1.1);let tide=.035*Math.sin(t*1.8+x*.14);return -.025+tide*(1-smooth(0,3,z))+ .065*(1-smooth(-2,0,z))+w.h*face+.065*smooth(1,8,z)*Math.sin(x*.7+z*1.8-t*2.5)}
-export function makeBarrels(THREE,parent){const count=5,seg=90,arc=12,meshes=[];for(let n=0;n<count;n++){let positions=new Float32Array((seg+1)*(arc+1)*3),colors=new Float32Array(positions.length),indices=[];for(let i=0;i<seg;i++)for(let j=0;j<arc;j++){let k=i*(arc+1)+j;indices.push(k,k+1,k+arc+1,k+1,k+arc+2,k+arc+1)}let g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(positions,3));g.setAttribute('color',new THREE.BufferAttribute(colors,3));g.setIndex(indices);let m=new THREE.Mesh(g,new THREE.MeshStandardMaterial({vertexColors:true,side:THREE.DoubleSide,roughness:.32,metalness:.02}));m.frustumCulled=false;parent.add(m);meshes.push(m)}
-return {update(t){let first=Math.ceil((t*SPEED+2)/PERIOD);for(let n=0;n<count;n++){let id=first+n,m=meshes[n],p=m.geometry.attributes.position,c=m.geometry.attributes.color;for(let i=0;i<=seg;i++){let x=-80+160*i/seg,w=waveInfo(x,0,t,id),open=w.open;for(let j=0;j<=arc;j++){let a=j/arc,theta=a*Math.PI*.82,y=w.h*(.98+.23*Math.sin(theta)-.38*a*a),z=w.center+.08-(1-Math.cos(theta))*w.h*.95*open;let k=i*(arc+1)+j;if(open<.20||w.h<.45)y=-.20;p.setXYZ(k,x,y,z);let foam=smooth(.65,1,a);c.setXYZ(k,.025+foam*.55,.31+foam*.44,.40+foam*.40)}}p.needsUpdate=c.needsUpdate=true;m.geometry.computeVertexNormals()}}}}
+export const PERIOD=20,SPEED=1.65;
+export function crest(id,x,t){return id*PERIOD-t*SPEED+1.05*Math.sin(x*.055+id*.85)}
+export function nearestWave(x,z,t){let n=Math.round((z+t*SPEED)/PERIOD);return [n-1,n,n+1].reduce((a,b)=>Math.abs(z-crest(b,x,t))<Math.abs(z-crest(a,x,t))?b:a,n)}
+export function waveInfo(x,z,t,id=nearestWave(x,z,t)){let center=crest(id,x,t),q=z-center,h=(2.45+.38*Math.sin(id*1.7)+.19*Math.sin(x*.09+id))*smooth(2,10,center)*(1-.65*smooth(36,80,center)),open=smooth(.17,.84,.5+.5*Math.sin(x*.083-id*.82+t*.12));let lip=1.85*open*(h/2.45);return {id,center,q,h,open,lip,tube:open>.62&&h>1.7&&q> -Math.max(1.15,lip)&&q<-.85}}
+function face(q,h){return h*.91*Math.pow(clamp((q+7)/7,0,1),4.3)}
+function back(q,h){return h*(1-smooth(0,9,q))**1.4}
+function rip(x,z,t){return .025*Math.sin(x*.88+z*2.7-t*2.1)+.015*Math.sin(x*1.6-z*1.2+t*.8)}
+export function height(x,z,t){let w=waveInfo(x,z,t),q=w.q;return -.045+(q<0?face(q,w.h):back(q,w.h)) + smooth(1,6,z)*rip(x,z,t)+.045*(1-smooth(0,3,z))*Math.sin(t*1.75+x*.17)}
+function cubic(a,b,c,d,t){let k=1-t;return k*k*k*a+3*k*k*t*b+3*k*t*t*c+t*t*t*d}
+function curve(a,b,c,d,t){return [cubic(a[0],b[0],c[0],d[0],t),cubic(a[1],b[1],c[1],d[1],t)]}
+// Surface traverses lower face -> inside roof -> rounded lip -> outside roof -> back.
+// It folds horizontally, unlike a heightfield; all segments share endpoints.
+export function section(w,u){let h=w.h,l=w.lip,o=w.open;
+if(u<.42){let q=-10+10*u/.42;return [q,face(q,h),0]}
+if(u<.57){let t=(u-.42)/.15,p=curve([0,.91*h],[.06,h*1.1],[-l*.52,h*1.17],[-l,h*.83],t);return [...p,smooth(.48,1,t)*o]}
+if(u<.63){let t=(u-.57)/.06,p=curve([-l,h*.83],[-l-.16*o,h*.79],[-l-.23*o,h*.96],[-l*.91,h*1.0],t);return [...p,.85*o]}
+if(u<.75){let t=(u-.63)/.12,p=curve([-l*.91,h],[-l*.35,h*1.24],[.1,h*1.18],[.6,h*.95],t);return [...p,(1-t)*.7*o]}
+let t=(u-.75)/.25,q=.6+9.4*t;return [q,h*.95*(1-smooth(0,1,t))**1.35,0]}
+export function makeOcean(THREE,parent){
+const nx=180,nz=96,cells=6,meshes=[], material=new THREE.MeshStandardMaterial({vertexColors:true,side:THREE.DoubleSide,roughness:.38,metalness:.05});
+const light=new THREE.Color('#65b6b3'),deep=new THREE.Color('#164e70'),crestColor=new THREE.Color('#d2e4da'),glass=new THREE.Color('#31978e');
+for(let n=0;n<cells;n++){let geometry=new THREE.BufferGeometry(),count=(nx+1)*(nz+1),pos=new Float32Array(count*3),col=new Float32Array(count*3),index=[];for(let i=0;i<nx;i++)for(let j=0;j<nz;j++){let a=i*(nz+1)+j;index.push(a,a+1,a+nz+1,a+1,a+nz+2,a+nz+1)}geometry.setAttribute('position',new THREE.BufferAttribute(pos,3).setUsage(THREE.DynamicDrawUsage));geometry.setAttribute('color',new THREE.BufferAttribute(col,3).setUsage(THREE.DynamicDrawUsage));geometry.setIndex(index);let m=new THREE.Mesh(geometry,material);m.frustumCulled=false;m.receiveShadow=true;parent.add(m);meshes.push(m)}
+let color=new THREE.Color(),last=-1;
+return {update(t){if(t-last<1/30)return;last=t;let first=Math.floor((t*SPEED)/PERIOD);for(let n=0;n<cells;n++){let id=first+n,m=meshes[n],p=m.geometry.attributes.position,c=m.geometry.attributes.color;for(let i=0;i<=nx;i++){let x=-85+170*i/nx,w=waveInfo(x,0,t,id);for(let j=0;j<=nz;j++){let u=j/nz,[q,y,foam]=section(w,u),edge=1-smooth(7.8,10,Math.abs(q)),z=id*PERIOD-t*SPEED+q+(w.center-(id*PERIOD-t*SPEED))*edge,k=i*(nz+1)+j;let shore=smooth(-.8,.4,z);y=-.045+(y+rip(x,z,t)*smooth(1,6,z))*shore;let swash=.045*Math.sin(t*1.75+x*.17)*(1-smooth(0,3,z));y+=swash;if(z<-.85)y=-.5;p.setXYZ(k,x,y,z);let shallow=1-smooth(1,20,z),filament=.5+.5*Math.sin(x*9.7+z*12.1+2*Math.sin(x*3.8-z*4.2+t));let white=(foam*(.4+.6*filament))*smooth(.35,1.4,w.h);white=Math.max(white,(1-smooth(.05,.55,Math.abs(z-.1-.24*Math.sin(t*1.8+x*.18))))*(.48+.35*filament));color.copy(deep).lerp(light,shallow*.70);color.lerp(glass,smooth(.16,1.5,y)*.65);color.multiplyScalar(.94+.10*filament);color.lerp(crestColor,clamp(white,0,.95));c.setXYZ(k,color.r,color.g,color.b)}}p.needsUpdate=c.needsUpdate=true;m.geometry.computeVertexNormals()}}}
+}
