@@ -1,32 +1,29 @@
-# WAVEZ 2.0 / Character Lab
+# WAVEZ 2.0.2 / Character Lab
 
-Primeira etapa isolada. A branch main (jogo 0.22) não foi alterada.
+Laboratório isolado. O jogo da branch main não foi substituído.
 
-## Executar
-Abra rebuild/index.html por um servidor HTTP (por exemplo, a partir da raiz do repositório: python -m http.server 8000 e http://localhost:8000/rebuild/). O arquivo também pode ser aberto diretamente em navegadores que aceitam imports de CDN a partir de file://. Requer conexão: Three.js r170 via jsDelivr e GLB/catálogos de CharacterCreator. Não há publicação própria no Pages nesta branch.
+## Abrir no Windows
+1. Baixe a branch wavez-rebuild como ZIP e extraia.
+2. Tenha Python 3.10+ instalado.
+3. Dentro da pasta rebuild, execute `python prepare.py`.
+4. A primeira execução requer internet para obter os modelos CC0 e Three.js r170. A página será aberta em localhost; nas próximas execuções os arquivos válidos são reaproveitados, sem CDN.
 
-## Implementado
-- Three.js, GLTFLoader, OrbitControls, AnimationMixer, sombras e iluminação de três pontos.
-- Modelo base MakeHuman via CharacterCreator, com rig e clips presentes no GLB.
-- Camiseta, moletom, shorts, jeans e quatro cabelos independentes, remapeados ao mesmo esqueleto.
-- Máscara de zonas do corpo para evitar sobreposição de roupa.
-- Câmera orbital, frente/lado/costas/rosto, modo malha, pausa e captura PNG.
+O instalador verifica o hash Git dos 11 recursos de CharacterCreator e o cabeçalho/tamanho dos GLBs. Não baixa executáveis. A versão online continua disponível no index.html, mas a instalação local é recomendada.
 
-## Fonte e licenças
-GLB e catálogos: https://github.com/kblood/CharacterCreator/tree/master/output
-Licença dos arquivos exportados: CC0 conforme https://github.com/kblood/CharacterCreator/blob/master/LICENSE-NOTES.md
-Three.js: MIT, https://threejs.org/
-Código do laboratório original; nenhum código GPL do projeto externo foi importado. Os recursos são solicitados de URLs públicas em runtime, não empacotados neste commit.
+## Alterações
+- Fonte GLB fixada na revisão 852e48f316b90a0937234886630e4fb4cdfd1f78.
+- Render sem sobreposição do painel à área de inspeção; luz natural, neutra e fim de tarde.
+- Três estampas WAVEZ próprias (Pacific, Roots, Sunset) aplicadas na superfície da camiseta e da bermuda; quatro paletas.
+- Malhas independentes de camiseta, moletom, jeans, bermuda e quatro cabelos.
+- Validação de GLB, pesos e catálogo, progresso e mensagens de falha.
 
-## Gate de qualidade
-- [x] Branch isolada.
-- [x] Sintaxe JS e IDs dos controles verificados.
-- [x] Quatro combinações de roupas e quatro cabelos conferidos contra catálogos reais.
-- [ ] Abrir em navegador com rede e verificar carregamento dos GLB e das animações.
-- [ ] Conferir silhueta, rosto, roupa em frente/costas/perfil, interseções e contato dos pés.
-- [ ] Aprovar modelo e estética antes de integrar à main.
-- [ ] Criar estampas surfwear originais, pranchas, chinelos e acessórios independentes.
-- [ ] Animações específicas de carregar prancha, tirar chinelos, remar, take-off e surfar.
-- [ ] Casa explorável, praia de Matinhos, Rapier, música e menu de abertura.
+## Teste de navegador
+`python rebuild/prepare.py --prepare-only`, `npm install --no-save playwright`, `npx playwright install chromium`, `node rebuild/smoke.mjs` a partir da raiz. O teste usa Chromium real e grava imagens da frente, lado, rosto e caminhada; exige revisão humana das capturas. Não foi executado aqui: a rede bloqueia os recursos externos e o GLB de 8 MB não veio pelo conector.
 
-Não é uma versão jogável do surfe; é um laboratório de inspeção. A aparência e a execução em WebGL real não foram validadas: ambiente sem acesso de rede ao CDN e GLB. Não se deve declarar o personagem aprovado.
+## Fontes
+- Modelos, roupas, cabelo e animações exportados CC0: https://github.com/kblood/CharacterCreator/blob/852e48f316b90a0937234886630e4fb4cdfd1f78/LICENSE-NOTES.md
+- Three.js MIT: https://github.com/mrdoob/three.js/tree/r170
+- Estampas e código do laboratório: originais WAVEZ.
+
+## Pendências
+A aparência ainda não foi validada. Animações específicas de prancha, chinelo, remada e take-off, acessórios e pranchas próprias, casa, praia, física e música ainda não foram reconstruídos nesta branch. Não declarar qualidade PS2 alcançada sem capturas reais.
