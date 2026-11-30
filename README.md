@@ -1,6 +1,6 @@
 # WAVEZ — Summer 2004
 
-Build 0.21. Jogo experimental de surfe 3D para navegador, ambientado numa representação fictícia de Matinhos (PR), inspirado na cultura surf dos anos 2000.
+Build 0.22. Jogo experimental de surfe 3D para navegador, ambientado numa representação fictícia de Matinhos (PR), inspirado na cultura surf dos anos 2000.
 
 ## Jogar
 [GitHub Pages](https://lucaskraa.github.io/wavez/summer-2004.html). Se estiver vendo uma versão anterior, baixe `index.html` do branch `main` e abra o arquivo no navegador. Requer WebGL 2; a capa fotográfica usa uma imagem externa do Wikimedia Commons.
@@ -23,3 +23,6 @@ Novo personagem original com um grafo de articulações compartilhado entre casa
 
 ## Avatar 0.21
 Substituição do personagem procedural por uma malha humana do Quaternius (CC0), com 14.318 triângulos, 65 articulações de origem, pesos e UVs originais. A textura dos olhos é incorporada. A textura de pele externa tem fallback local. Roupas, acessórios e poses do WAVEZ são adaptados ao modelo. Consulte [créditos e limites de validação](assets/avatar/CREDITS.md).
+
+## Coleção Surf 2004 — 0.22
+Oito tops, nove bermudas/jorts, oito pranchas e três chinelos novos. Sete looks completos selecionáveis. Atlas RGBA de 2048 × 1024 com 25 estampas originais de 256 × 256, aplicadas pelo shader ao personagem e à prancha nas cenas do jogo. Referências: surfwear 2000–2005 fornecido pelo usuário; sem reutilizar fotografias ou copiar logos de marcas. As roupas continuam adaptadas à malha base do personagem. Seleções, persistência, atlas e entrada no mar testados com WebGL simulado; a renderização em navegador e o deploy do Pages ainda não foram verificados.
