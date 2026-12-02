@@ -92,7 +92,7 @@ def pack(body, garment):
         jacket, data = read_glb(garment)
         if jacket["nodes"] != original["nodes"]:
             raise ValueError("Garment and body must use the same bind pose and joint indices")
-        parts += primitives(jacket, data, lambda name: name in {"Oversized tee", "Tee rib", "Tank top"})
+        parts += primitives(jacket, data, lambda name: name in {"Oversized tee", "Tee rib", "Tank top", "Singlet rib-knit cotton", "Singlet sewn bindings"})
     result["meshes"] = [{"name": source_mesh["name"], "primitives": parts}]
     for node in result["nodes"]:
         node.pop("weights", None)

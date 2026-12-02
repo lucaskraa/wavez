@@ -13,3 +13,7 @@ Use um navegador com WebGL 2. Para rodar localmente, sirva a raiz com `python3 -
 - **C** para duck dive ou agachar, **B** para sentar, **X** para cutback ou shuvit, **Z** para sair da onda.
 - **Mouse** para girar a câmera e **roda** para aproximar. **V** alterna o enquadramento.
 - **N** troca de faixa, **Esc** pausa e **R** reinicia a sessão.
+
+## Campanha 0.32
+
+Novo Jogo abre o circuito de seis capítulos no litoral paranaense. Complete o treino indicado na casa para liberar a bateria. As duas melhores ondas somam a nota da bateria. A última etapa tem semifinal e final. Classificações rendem reputação, dinheiro fictício e acesso a novas pranchas. Continuar retoma o capítulo salvo neste navegador. Surfe livre, skimboard livre e sessão de 90 segundos ficam em Opções.

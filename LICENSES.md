@@ -4,3 +4,6 @@
 - **Three.js r170** — [licença MIT](assets/vendor/LICENSE.three).
 - **Farol FM** — Tea Roots, Easy Jam e Dub Eastern, Kevin MacLeod ([Incompetech](https://incompetech.com/music/royalty-free/music.html)), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Áudio convertido para Opus.
 - **Capa** — [Surfing in Hawaii](https://commons.wikimedia.org/wiki/File:Surfing_in_Hawaii.jpg), Cpl. Megan L. Stiner, U.S. Marine Corps, domínio público nos EUA.
+
+- **Dreads do Reef, diálogos e personagens da campanha** — arte e texto originais do WAVEZ.
+- **Capa 0.32** — captura da abertura de Matinhos, renderizada no próprio WAVEZ.
