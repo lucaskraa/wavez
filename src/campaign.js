@@ -12,7 +12,7 @@ export const chapters = [
     objective:'Aterrisse um ollie ou shuvit no skimboard.', task:'skim', rivals:['Caio','Duda'], seconds:80, target:4 },
   { place:'Pontal do Sul', title:'Controle do oceano', speaker:'Nando',
     dialogue:'A espuma esconde a entrada. Vem de baixo, agacha quando o lábio fechar e procura o clarão na saída.',
-    objective:'Passe pelo menos um segundo dentro de um tubo.', task:'barrel', rivals:['Nando','Tainá'], seconds:90, target:4 },
+    objective:'Fique um segundo no tubo e saia surfando.', task:'barrel', rivals:['Nando','Tainá'], seconds:90, target:4 },
   { place:'Ilha do Mel', title:'A prova', speaker:'Tainá',
     dialogue:'O mar tá bonito, mas uma onda só não resolve. Fecha a primeira e volta com calma. A segunda é que te leva pra final.',
     objective:'Some pelo menos 320 pontos em uma sessão de treino.', task:'score', rivals:['Tainá','Nando','Caio'], seconds:90, target:5 },
@@ -53,7 +53,7 @@ export function eventRules(chapter, stage) {
 export function newHeat(chapter, waveTime, playerX) {
   return { clock:0, notes:[], active:null, chapter, rivals:chapter.rivals.map((name,i)=>{
     const x=playerX+(i%2? -1:1)*(5+i*5), z=shoreLine(x)+12+i*3;
-    return { name, x, z, heading:-Math.PI/2, direction:i%2?-1:1, phase:'paddle',
+    return { name, x, z, homeX:playerX, heading:-Math.PI/2, direction:i%2?-1:1, phase:'paddle',
       wave:nearestWave(x,z,waveTime), age:0, cooldown:1.3+i*2, notes:[], points:0, air:0 };
   }) };
 }
@@ -99,7 +99,7 @@ function stepRival(rival,dt,t) {
     if(cycle<dt)rival.points+=style.move==='Tubo'?45*wavePeel(rival.wave,rival.x,t):35;
     const stranded=rival.z<shoreLine(rival.x)+2;
     const risky=style.move==='Aéreo'&&rival.age>5&&height>4.7;
-    if(stranded||height<1.25||Math.abs(rival.x)>29||risky){
+    if(stranded||height<1.25||Math.abs(rival.x-rival.homeX)>29||risky){
       if(rival.age>1)rival.notes.push(grade(rival.points*(risky?.63:1),1));
       rival.phase=risky?'wipe':'paddle';
       rival.age=0;
@@ -111,7 +111,7 @@ function stepRival(rival,dt,t) {
   if(rival.phase==='wipe'&&rival.age<1.1)return;
   rival.phase='paddle';
   rival.cooldown=Math.max(0,rival.cooldown-dt);
-  rival.x+=(Math.sign(-rival.x)||1)*dt*1.9;
+  rival.x+=(Math.sign(rival.homeX-rival.x)||1)*dt*1.9;
   rival.z+=(shoreLine(rival.x)+18-rival.z)*Math.min(1,dt*.25);
   const wave=nearestWave(rival.x,rival.z,t);
   const distance=rival.z-waveCenter(wave,rival.x,t);
@@ -120,6 +120,6 @@ function stepRival(rival,dt,t) {
     rival.phase='ride';
     rival.age=0;
     rival.points=0;
-    rival.direction=rival.x>0?-1:1;
+    rival.direction=rival.x>rival.homeX?-1:1;
   }
 }

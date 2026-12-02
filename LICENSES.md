@@ -7,3 +7,5 @@
 
 - **Dreads do Reef, diálogos e personagens da campanha** — arte e texto originais do WAVEZ.
 - **Capa 0.32** — captura da abertura de Matinhos, renderizada no próprio WAVEZ.
+- **Farol FM 0.33** — [Dub Feral](https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1200045) e [Chill Wave](https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1600048), Kevin MacLeod (Incompetech), CC BY 4.0, convertidas para Opus com normalização de volume.
+- **Capa e retratos 0.33** — capturas renderizadas no próprio WAVEZ.

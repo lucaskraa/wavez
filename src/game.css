@@ -12,9 +12,9 @@
 #walkUI .caption{position:absolute;bottom:6%;left:5%;text-shadow:2px 2px #18333b;font:italic bold clamp(19px,3vw,32px) Arial;color:#ffe2a9}#walkUI .caption small{display:block;font:800 10px Arial;margin-bottom:8px;letter-spacing:.18em}#walkUI button{pointer-events:auto;position:absolute;bottom:5%;right:5%;width:auto;font-size:12px;padding:9px 14px}#walkUI #walkMeter{width:150px;height:4px;background:#203f4b;margin-top:9px}#walkProgress{height:100%;background:#e4bc77;width:0%}
 @media(max-width:650px){#houseUI{padding:8px;align-items:flex-end;background:linear-gradient(0deg,#142b36e9,transparent 75%)}#houseUI .panel{width:100%;max-height:53vh;padding:9px 12px}#houseUI .corner{right:12px;top:12px}#houseUI .corner strong{font-size:18px}#houseUI .fields{display:grid;grid-template-columns:1fr 1fr;gap:5px 8px}#houseUI label{margin:3px 0}#houseUI select{padding:5px 6px;font-size:12px}#houseUI h2{margin:4px 0;font-size:22px}#houseUI p{margin:4px 0 6px}#houseUI button{margin:6px 0 0;padding:7px 10px}#houseUI .note{display:none}}
 #buildID{position:absolute;bottom:5px;right:8px;color:#f2e5b7;font:700 10px Arial;letter-spacing:.08em;text-shadow:1px 1px #172e39;pointer-events:none;z-index:7}#houseUI .panel{width:min(310px,35vw)}#houseUI #rotateRider{background:linear-gradient(#42666d,#253e46);padding:7px 12px}#houseUI .fields{display:grid;grid-template-columns:1fr 1fr;gap:4px 9px}#houseUI label{font-size:10px}#houseUI select{min-width:0;font-size:11px}#houseUI .fields>div{min-width:0}#houseUI .corner{background:#17333c99;padding:9px;border-left:3px solid #ebbe6a} @media(max-width:650px){#houseUI .panel{width:100%;max-height:48vh}#houseUI .corner{padding:5px;top:8px}#buildID{font-size:8px}} #houseUI{background:linear-gradient(90deg,#172e35d9,transparent 45%);padding:3vw;align-items:center}#houseUI .panel{width:min(278px,32vw);border:0;border-top:3px solid #e6bf77;background:#1c333be8;box-shadow:0 5px 16px #10232c66;padding:14px}#houseUI h2{font-size:28px;letter-spacing:-.045em}#houseUI p{font-size:11px;max-width:210px}#houseUI .fields{grid-template-columns:1fr;gap:5px}#houseUI label{margin:2px 0;color:#c8c8b6;font-size:9px}#houseUI select{padding:7px;background:#30474b;border:1px solid #73847d;font-size:12px}#houseUI .corner{background:none;border:0}#houseUI button{font-size:12px;padding:8px 10px}#houseUI #rotateRider{font-size:11px}#houseUI .note{font-size:9px}#houseUI #homeMenu{background:transparent;border:0;padding:4px 0;font-size:10px;color:#b6c5c1} @media(max-width:650px){#houseUI{padding:7px;align-items:flex-end}#houseUI .panel{width:100%;max-height:50vh}#houseUI .fields{grid-template-columns:1fr 1fr}#houseUI h2{font-size:20px}#houseUI p{display:none}#houseUI .note{display:none}}#coverArt{position:absolute;inset:0;overflow:hidden;display:none;background:#173c50;pointer-events:none}#coverArt svg{display:block;width:100%;height:100%;object-fit:cover}body[data-screen="menu"] #coverArt{display:block}body[data-screen="menu"] #c{visibility:hidden}body[data-screen="menu"] #menu{background:linear-gradient(90deg,#11293ae8 0%,#193b4bcc 27%,#193b4b00 65%);padding:4vw 6vw}body[data-screen="menu"] #menu h1{font-size:clamp(65px,12vw,164px);color:#f8de9a;letter-spacing:-.035em}body[data-screen="menu"] #menu .feature{color:#ffe5ab}body[data-screen="pause"] #menu{background:#112d40d9}body[data-screen="pause"] #menu .feature,body[data-screen="pause"] #menu .issue{display:none}#menu section{max-height:94vh;overflow:auto;scrollbar-width:thin}#menu button{margin:6px 0}#hud{z-index:1}#menu,#houseUI,#walkUI{z-index:3}#buildID{z-index:8}#error{z-index:12} [hidden]{display:none!important}#houseUI .fields{grid-template-columns:1fr 1fr;gap:6px 9px}#houseUI .panel{width:min(340px,36vw)}#houseUI select{font-size:11px}#houseUI h2{font-size:25px}@media(max-width:650px){#houseUI .panel{width:100%;max-height:55vh}body[data-screen="menu"] #menu h1{font-size:76px}body[data-screen="menu"] #menu{background:linear-gradient(90deg,#11293ae8,#193b4b44)}#menu .feature{display:none}}
-/* Title screen framed from the game’s Matinhos shoreline. */
+/* Title screen captured inside the game’s barrel. */
 #coverArt{background:#172f38;isolation:isolate}
-#coverArt .coverPhoto{position:absolute;inset:0 0 0 26%;background:#35565c url("../assets/art/matinhos-swell.jpg") center center / cover no-repeat;filter:contrast(1.18) saturate(.82) brightness(1.10);transform:scaleX(-1);transform-origin:center}
+#coverArt .coverPhoto{position:absolute;inset:0 0 0 26%;background:#35565c url("../assets/art/wavez-tube.jpg") center center / cover no-repeat;filter:contrast(1.18) saturate(.82) brightness(1.10);transform:scaleX(-1);transform-origin:center}
 #coverArt .coverShade{position:absolute;inset:0;background:linear-gradient(90deg,#142d35 0%,#142d35fa 18%,#142d35b0 34%,#142d3510 60%),linear-gradient(0deg,#112a34bc,transparent 25%,transparent 75%,#142d3530)}
 #coverArt .coverInk{position:absolute;inset:0;width:100%;height:100%}
 #menu{box-sizing:border-box;overflow:hidden;align-items:center;padding:clamp(16px,4vw,64px);gap:0}
@@ -96,3 +96,55 @@ body[data-screen="home"]::after {
 #homeExploreUI p { margin: 0 0 .4rem; font-weight: bold; }
 #homeExploreUI button { margin: .15rem; padding: .55rem; }
 #storyIntro::backdrop { background: linear-gradient(90deg,#101e2685 5%,#101e2628 100%); }
+#storyIntro { margin-left: clamp(12px,5vw,84px); max-height: 88dvh; overflow:auto; }
+#storyIntro h3 { font-size: .8rem; letter-spacing: .1em; margin-top: 1rem; }
+#storyIntro #riderCards { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); width:100%; }
+#storyIntro .riderCard { min-width:0; padding:.35rem; margin:0; display:grid; justify-items:center; text-align:center; gap:.25rem; font-size:.81rem; }
+.riderCard img { width:min(100%,72px); height:auto; aspect-ratio:1; object-fit:cover; }
+.riderCard strong,.riderCard small { display:block; text-transform:uppercase; }
+.riderCard[aria-pressed=true],#equipmentTabs button[aria-pressed=true],#equipmentItems button[aria-pressed=true] { border-color:#f2ce81; color:#ffdfa4; background:#4b5448; }
+#equipmentTabs { display:flex; flex-wrap:wrap; gap:.3rem; }
+#houseUI #equipmentTabs button { margin:0; padding:.35rem .46rem; font-size:.68rem; }
+#equipmentItems { margin-top:.55rem; display:grid; gap:.32rem; grid-template-columns:repeat(3,minmax(0,1fr)); max-height:172px; overflow:auto; }
+#houseUI .gearTile { min-width:0; margin:0; padding:.18rem; font-size:.61rem; white-space:normal; text-align:center; min-height:58px; }
+.gearTile canvas { width:100%; height:auto; aspect-ratio:68/44; margin:0 auto .16rem; }
+.gearTile span { display:block; overflow-wrap:anywhere; }
+@media(max-width:650px) {
+  #storyIntro { margin:auto auto 4dvh; max-height:56dvh; }
+  #storyIntro p { margin:.42rem 0; }
+  #storyIntro h2 { font-size:1.4rem; }
+  #storyIntro .riderCard img { max-width:52px; }
+}
+#radioDeck { position:absolute; z-index:6; right:12px; bottom:23px; text-align:right; background:#182e37dc; padding:.35rem .50rem; border-top:2px solid #bda463; }
+#radioTitle { display:block; color:#ffe5aa; font-size:.70rem; overflow-wrap:anywhere; max-width:min(55vw,250px); }
+#radioDeck button { padding:.13rem .28rem; margin:.12rem 0 0; font-size:.61rem; min-height:24px; }
+#radioDeck button[aria-pressed=true] { color:#ffe5aa; background:#535a42; }
+body[data-screen=home] #houseUI .radio { display:none; }
+@media(pointer:coarse) { body[data-screen=play] #radioDeck { bottom:81px; } }
+#equipmentTabs button { width:auto; white-space:nowrap; }
+#houseUI .panel { width: min(365px,40vw); }
+@media(max-width:650px) { #houseUI .panel { width:100%; max-height:48dvh; } }
+body[data-screen=home] #houseRadio { display:none; }
+body[data-submerged=true] #c { filter: saturate(.78) contrast(.91) hue-rotate(-7deg); }
+#coverArt .coverPhoto { background-position: 66% 46%; }
+#menu h1 svg { filter: drop-shadow(3px 6px 0 #0c2c38); }
+#menu button,#houseUI #storyEvent { transition:background-color .16s,color .16s,border-color .16s; }
+#houseUI #nextDialogue { font-size:.61rem; margin-top:0; padding:.36rem; width:auto; }
+body[data-screen=home] #houseUI .corner { display:none; }
+@media(max-width:650px) {
+  #coverArt .coverPhoto { background-position:65% center; }
+  #equipmentItems { grid-template-columns:repeat(4,minmax(0,1fr)); max-height:95px; }
+}
+#radioDeck div { display:flex; flex-wrap:wrap; justify-content:flex-end; gap:3px; }
+#radioDeck button { width:auto; padding:.20rem .36rem; }
+body[data-screen=walk] #radioDeck { bottom:78px; }
+#storyIntro > button { width:auto; }
+#storyIntro > div:last-child { flex-wrap:nowrap; }
+#storyIntro > div:last-child button { width:auto; font-size:.81rem; padding:.7rem .63rem; }
+#storyIntro label { font-weight:700; }
+@media(max-width:650px) {
+  body[data-screen=home] #radioDeck { top:12px; bottom:auto; }
+  body[data-screen=walk] #radioDeck { top:12px; bottom:auto; }
+  #storyIntro > div:last-child { flex-wrap:wrap; }
+  #storyHud { top:29%; }
+}
