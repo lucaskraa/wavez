@@ -66,3 +66,7 @@ body[data-screen="home"]::after {
   pointer-events: none;
   background: radial-gradient(ellipse at center, transparent 45%, #1e29232e 100%);
 }
+@media(max-width:560px) {
+  #hud #tip { max-width: min(67vw, 290px); font-size: 11px; line-height: 1.3; }
+  #hud #tip > :last-child { display: none; }
+}
