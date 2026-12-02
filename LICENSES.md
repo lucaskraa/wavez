@@ -1,0 +1,6 @@
+# Créditos de WAVEZ
+
+- **Maré, Reef e Sol** — modelos WAVEZ gerados com [Ara3D 0.22](https://ara3dgen.com/docs/library/) (MIT), a partir de dados [MakeHuman](https://static.makehumancommunity.org/makehuman/faq/can_i_sell_models_created_with_makehuman.html) (CC0). Clipes Idle, Walk e Run adaptados pela Ara3D do [CMU Graphics Lab Motion Capture Database](https://mocap.cs.cmu.edu/). Movimentos aquáticos, estampas e acessórios adicionais são do WAVEZ.
+- **Three.js r170** — [licença MIT](assets/vendor/LICENSE.three).
+- **Farol FM** — Tea Roots, Easy Jam e Dub Eastern, Kevin MacLeod ([Incompetech](https://incompetech.com/music/royalty-free/music.html)), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Áudio convertido para Opus.
+- **Capa** — [Surfing in Hawaii](https://commons.wikimedia.org/wiki/File:Surfing_in_Hawaii.jpg), Cpl. Megan L. Stiner, U.S. Marine Corps, domínio público nos EUA.
