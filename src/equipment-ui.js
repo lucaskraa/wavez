@@ -14,7 +14,8 @@ export function mountRiderCards(list,select,change){
     const button=document.createElement('button');
     button.type='button';
     button.className='riderCard';
-    const image=new Image(68,68);
+    const image=new Image(230,230);
+    image.decoding='async';
     image.src=new URL('../assets/portraits/'+rider.photo+'.jpg',import.meta.url);
     image.alt='';
     const label=document.createElement('span');
@@ -27,19 +28,28 @@ export function mountRiderCards(list,select,change){
     button.onclick=()=>{select.value=String(index);refresh();change(index);};
     list.append(button);
   });
+  list.addEventListener('keydown',event=>{
+    if(event.key!=='ArrowLeft'&&event.key!=='ArrowRight')return;
+    event.preventDefault();
+    const offset=event.key==='ArrowLeft'?-1:1;
+    const next=(Number(select.value)+offset+riders.length)%riders.length;
+    list.children[next].focus();
+    list.children[next].click();
+  });
   refresh();
   return refresh;
 }
 
 export function mountEquipment($,colorOf,boardOf,paintArt,onChange){
-  const tabs=$('equipmentTabs'),items=$('equipmentItems'),stats=$('equipmentStats');
+  const tabs=$('equipmentTabs'),items=$('equipmentItems'),stats=$('equipmentStats'),views=$('boardInspection');
+  const pick=$('gearSelection');
   let current=categories[0][0];
   for(const [id,label] of categories){
     const button=document.createElement('button');
     button.type='button';
     button.textContent=label;
     button.dataset.category=id;
-    button.onclick=()=>{current=id;refresh();onChange(id);};
+    button.onclick=()=>{current=id;items.scrollTop=0;refresh();onChange(id);};
     tabs.append(button);
   }
   function refresh(){
@@ -50,6 +60,7 @@ export function mountEquipment($,colorOf,boardOf,paintArt,onChange){
       const button=document.createElement('button');
       button.type='button';
       button.className='gearTile';
+      button.dataset.choice=option.value;
       button.disabled=option.disabled;
       button.setAttribute('aria-pressed',String(option.selected));
       const thumbnail=document.createElement('canvas');
@@ -58,15 +69,32 @@ export function mountEquipment($,colorOf,boardOf,paintArt,onChange){
       drawItem(thumbnail,current,colorOf(current,Number(option.value)),Number(option.value),paintArt);
       const name=document.createElement('span');name.textContent=option.text;
       button.append(thumbnail,name);
-      button.onclick=()=>{field.value=option.value;field.onchange?.();refresh();onChange(current);};
+      button.onclick=()=>{
+        field.value=option.value;
+        field.onchange?.();
+        refresh();
+        onChange(current);
+        [...items.children].find(item=>item.dataset.choice===option.value)?.focus({preventScroll:true});
+      };
       fragment.append(button);
     }
     items.replaceChildren(fragment);
+    if(pick)pick.textContent=field.selectedOptions[0]?.value?field.selectedOptions[0].text:'';
     stats.hidden=current!=='boardChoice';
+    if(views)views.hidden=stats.hidden;
     if(!stats.hidden){
       const board=boardOf(Number(field.value));
-      stats.textContent=board.type+' · '+board.length.toFixed(2)+' m • Velocidade '+board.speed.toFixed(2)+
-        ' • Estabilidade '+board.stability.toFixed(2)+' • Curva '+board.response.toFixed(2)+' • Remada '+board.paddle.toFixed(2);
+      const heading=document.createElement('div');
+      heading.className='boardFacts';
+      heading.textContent=board.type+' · '+board.length.toFixed(2).replace('.',',')+' m';
+      const numbers=document.createElement('dl');
+      numbers.className='boardMetrics';
+      for(const [name,value] of [['Velocidade',board.speed],['Estabilidade',board.stability],['Curva',board.response],['Remada',board.paddle]]){
+        const label=document.createElement('dt'),result=document.createElement('dd');
+        label.textContent=name;result.textContent=value.toFixed(2).replace('.',',')+'×';
+        numbers.append(label,result);
+      }
+      stats.replaceChildren(heading,numbers);
     }
   }
   refresh();
@@ -82,7 +110,14 @@ function drawItem(canvas,category,color,variant,paintArt){
   g.beginPath();
   if(category==='boardChoice'){
     const skim=[16,17,18,24,25].includes(variant);
-    g.ellipse(34,22,skim?20:29,skim?11:7,-.19,0,Math.PI*2);
+    const fish=[6,14,20].includes(variant);
+    const long=[7,15,22].includes(variant);
+    const tip=skim?57:64,left=skim?10:4,rail=skim?10:long?6:7;
+    g.moveTo(left,22-rail*.47);
+    g.bezierCurveTo(15,22-rail,tip-19,22-rail,tip,22);
+    g.bezierCurveTo(tip-19,22+rail,15,22+rail,left,22+rail*.47);
+    if(fish)g.lineTo(left+6,22);
+    g.closePath();
   }else if(category==='topChoice'){
     g.moveTo(20,9);g.lineTo(28,7);g.quadraticCurveTo(34,14,40,7);
     for(const [x,y] of [[49,9],[58,20],[48,25],[44,20],[44,38],[24,38],[24,20],[19,25],[10,20]])g.lineTo(x,y);
@@ -91,7 +126,9 @@ function drawItem(canvas,category,color,variant,paintArt){
     for(const [x,y] of [[20,8],[48,8],[53,36],[37,36],[34,23],[31,36],[15,36]])g.lineTo(x,y);
     g.closePath();
   }else if(category==='shoeChoice'){
-    g.ellipse(34,22,9,16,-.40,0,Math.PI*2);
+    g.ellipse(23,22,6,13,.26,0,Math.PI*2);
+    g.moveTo(48,10);
+    g.ellipse(45,22,6,13,-.26,0,Math.PI*2);
   }else{
     g.ellipse(34,22,12,11,0,0,Math.PI*2);
   }

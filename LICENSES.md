@@ -9,3 +9,4 @@
 - **Capa 0.32** — captura da abertura de Matinhos, renderizada no próprio WAVEZ.
 - **Farol FM 0.33** — [Dub Feral](https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1200045) e [Chill Wave](https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1600048), Kevin MacLeod (Incompetech), CC BY 4.0, convertidas para Opus com normalização de volume.
 - **Capa e retratos 0.33** — capturas renderizadas no próprio WAVEZ.
+- **Farol FM** — “Dark Red Wine” e “Rhastafarian”, Jason Shaw, [Audionautix](https://audionautix.com/), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), convertidas para Opus. Vinhetas em português sintetizadas com Piper, voz Faber.

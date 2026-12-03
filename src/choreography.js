@@ -45,3 +45,28 @@ export function sandalRelease(time,start) {
   const weight=ease(start-.18,start+.09,time)*(1-ease(start+.29,start+.59,time));
   return {lift,weight,released:time>=start+.23};
 }
+
+export function riderGesture(q,time,type) {
+  const cheer=type==='victory';
+  const duration=cheer?2.85:2.20;
+  if(time<0||time>=duration)return q;
+  const raise=ease(.11,.55,time)*(1-ease(duration-.53,duration,time));
+  const pump=Math.sin(time*12)*raise;
+  const weight=ease(0,.38,time)*(1-ease(duration-.46,duration,time));
+  const mix=(a,b,u)=>a.map((n,i)=>n+(b[i]-n)*u);
+  q.hip[2]-=.046*weight;
+  q.chest[2]-=.025*weight;
+  q.chest[1]+=(cheer?.034*pump:.018*weight);
+  q.neck[2]-=.029*weight;
+  q.look=[1,.035-.06*pump,cheer?.04:-.23];
+  q.gesture=true;
+  for(const limb of q.limbs){
+    if(!cheer&&limb.k>0)continue;
+    const side=limb.k;
+    limb.elbow=mix(limb.elbow,[.071,cheer?1.40:1.27,side*(cheer?.41:.39)],raise);
+    limb.hand=mix(limb.hand,[.11,cheer?1.63+.08*pump:1.55+.025*pump,side*(.46+.054*pump)],raise);
+    limb.gestureAxis=[.10,.93,side*(cheer?-.19:.22+.12*pump)];
+    limb.gestureCurl=cheer?raise:0;
+  }
+  return q;
+}

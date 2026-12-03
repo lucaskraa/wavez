@@ -148,3 +148,4 @@ body[data-screen=walk] #radioDeck { bottom:78px; }
   #storyIntro > div:last-child { flex-wrap:wrap; }
   #storyHud { top:29%; }
 }
+#rideCombo { position:absolute; right:22px; top:134px; color:#ffdf93; background:#132e36dc; border-left:2px solid #e0ba72; padding:.45rem .6rem; font-weight:bold; font-size:.7rem; }

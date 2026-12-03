@@ -1,83 +1,161 @@
-// Each lock follows a curved centerline with a taper and a ridged cross section.
-export function dreadlocks(head) {
-  const p=[],n=[],uv=[],ix=[],ids=[],weights=[];
-  const locks=41,segments=14,sides=7;
-  const random=i=>((Math.sin(i*127.1+9.2)*43758.5453)%1+1)%1;
-  for(let lock=0;lock<locks;lock++){
-    const azimuth=lock*2.39996;
-    const ring=.10+.90*Math.sqrt((lock+.5)/locks);
-    const side=Math.sin(azimuth),front=Math.cos(azimuth);
-    const length=.13+(1-front)*.075+random(lock)*.10;
-    const bulk=.007+random(lock+10)*.004;
-    const base=p.length/3;
-    for(let row=0;row<=segments;row++){
-      const u=row/segments;
-      const curl=Math.sin(u*5+lock)*.019*u;
-      const x=head[0]+front*(.105*ring-.032*u)+curl;
-      const y=head[1]+.180-.083*ring*ring-length*u**1.18+(front>0?.055*u:0);
-      const z=head[2]+side*(.086*ring+.032*Math.sin(u*2.7))+curl*.6;
-      const radius=bulk*(1-.68*u**3)*(1+.12*Math.sin(row*1.2+lock));
-      for(let k=0;k<=sides;k++){
-        const theta=k/sides*Math.PI*2,c=Math.cos(theta),s=Math.sin(theta);
-        const ridge=1+.11*Math.sin(theta*3+u*43+lock);
-        p.push(x+radius*c*ridge,y+radius*.17*s,z+radius*s*ridge);
-        n.push(c,.12,s);uv.push(k/sides,u,0);ids.push(6,0,0,0);weights.push(1,0,0,0);
-        if(row<segments&&k<sides){
-          const a=base+row*(sides+1)+k,b=a+sides+1;
-          ix.push(a,b,a+1,b,b+1,a+1);
-        }
+const TAU = Math.PI * 2;
+const add = (a,b) => a.map((n,i) => n+b[i]);
+const sub = (a,b) => a.map((n,i) => n-b[i]);
+const scale = (a,s) => a.map(n => n*s);
+const dot = (a,b) => a.reduce((n,v,i) => n+v*b[i],0);
+const cross = (a,b) => [a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+const unit = a => scale(a,1/(Math.hypot(...a)||1));
+const mix = (a,b,u) => a+(b-a)*u;
+const noise = i => Math.sin(i*127.1+9.2)*43758.5453 % 1 * .5 + .5;
+
+function hairMesh(head) {
+  const p=[],n=[],uv=[],ix=[],joints=[],weights=[];
+  return {
+    get size(){return p.length/3;},
+    vertex(position,normal,fiber,length,mobility){
+      p.push(...add(head,position));
+      n.push(...normal);
+      uv.push(fiber,length,mobility);
+      joints.push(6,0,0,0);
+      weights.push(1,0,0,0);
+    },
+    grid(base,rows,cols,reverse=false){
+      for(let row=0;row<rows;row++)for(let col=0;col<cols;col++){
+        const a=base+row*(cols+1)+col,b=a+cols+1;
+        if(reverse)ix.push(a,b,a+1,a+1,b,b+1);
+        else ix.push(a,a+1,b,a+1,b+1,b);
       }
-    }
-  }
-  return {p:new Float32Array(p),n:new Float32Array(n),uv:new Float32Array(uv),
-    joints:new Uint16Array(ids),weights:new Float32Array(weights),ix:new Uint32Array(ix)};
+    },
+    finish(){
+      return {p:new Float32Array(p),n:new Float32Array(n),uv:new Float32Array(uv),
+        joints:new Uint16Array(joints),weights:new Float32Array(weights),ix:new Uint32Array(ix)};
+    },
+  };
 }
 
-// Rounded scalp and overlapping tapered locks in the bind frame.
-export function wavyHair(head, light) {
-  const p=[],n=[],uv=[],ix=[],ids=[],weights=[];
-  const tau=Math.PI*2;
-  const center=[head[0]-.024,head[1]+.081,head[2]];
-  const add=(x,y,z,nx,ny,nz,u,v)=>{
-    p.push(center[0]+x,center[1]+y,center[2]+z);
-    n.push(nx,ny,nz);uv.push(u,v,0);ids.push(6,0,0,0);weights.push(1,0,0,0);
-  };
-  const radius=[.111,.125,.102];
-  const cols=56,rows=18;
+function scalp(mesh,profile){
+  const rows=19,cols=54,base=mesh.size;
   for(let j=0;j<=rows;j++)for(let i=0;i<=cols;i++){
-    const u=i/cols,v=j/rows,theta=u*tau;
-    const fore=(Math.cos(theta)+1)/2;
-    const lower=light?2.42-1.19*fore:2.31-1.10*fore;
-    const phi=v*(lower+.045*Math.sin(theta*9-.6));
-    const d=[Math.sin(phi)*Math.cos(theta),Math.cos(phi),Math.sin(phi)*Math.sin(theta)];
-    const wave=1+.022*Math.cos(theta*13-phi*4)+.015*Math.sin(theta*22+phi*7);
-    add(d[0]*radius[0]*wave,d[1]*radius[1]*wave,d[2]*radius[2]*wave,...d,u,v);
-    const k=j*(cols+1)+i;
-    if(i<cols&&j<rows)ix.push(k,k+cols+1,k+1,k+1,k+cols+1,k+cols+2);
+    const u=i/cols,v=j/rows,theta=u*TAU;
+    const phi=profile.hem(theta)*v;
+    const dir=[Math.sin(phi)*Math.cos(theta),Math.cos(phi),Math.sin(phi)*Math.sin(theta)];
+    const grain=1+.016*Math.cos(theta*17-phi*12)+.009*Math.sin(theta*27+phi*21);
+    const p=add(profile.center,dir.map((value,axis)=>value*profile.axes[axis]*grain));
+    const n=unit(dir.map((value,axis)=>value/profile.axes[axis]));
+    mesh.vertex(p,n,u,v,0);
   }
-  const locks=43,segments=16,sides=6;
-  for(let i=0;i<locks;i++){
-    const from=i/locks*tau,fore=(Math.cos(from)+1)/2;
-    const start=.47+.38*(.5+.5*Math.sin(i*1.63)),base=p.length/3;
-    for(let j=0;j<=segments;j++){
-      const v=j/segments;
-      const theta=from+(.20+.23*fore)*v+.065*Math.sin(v*5+i);
-      const end=(light?2.55:2.39)-1.24*fore+.10*Math.sin(i*3.1);
-      const phi=start+(end-start)*v;
-      const d=[Math.sin(phi)*Math.cos(theta),Math.cos(phi),Math.sin(phi)*Math.sin(theta)];
-      const w=.017*(.4+.60*Math.sin(Math.PI*v)**.6)*(1-.83*v**6);
-      const outer=.009+.010*Math.sin(Math.PI*v);
-      for(let k=0;k<=sides;k++){
-        const a=k/sides*tau,c=Math.cos(a),sn=Math.sin(a);
-        const contour=[d[0]*(radius[0]+outer+w*.42*c)-Math.sin(theta)*w*sn,
-          d[1]*(radius[1]+outer+w*.42*c),
-          d[2]*(radius[2]+outer+w*.42*c)+Math.cos(theta)*w*sn];
-        add(...contour,d[0]-Math.sin(theta)*sn*.32,d[1]+c*.22,d[2]+Math.cos(theta)*sn*.32,i/locks+k/sides*.021,v);
-        const point=base+j*(sides+1)+k;
-        if(j<segments&&k<sides)ix.push(point,point+sides+1,point+1,point+sides+1,point+sides+2,point+1);
-      }
+  mesh.grid(base,rows,cols);
+}
+
+function strand(mesh,path,frame,section,seed,mobility){
+  const rows=18,cols=8,base=mesh.size;
+  for(let row=0;row<=rows;row++){
+    const u=row/rows,p=path(u);
+    const tangent=unit(sub(path(Math.min(1,u+.016)),path(Math.max(0,u-.016))));
+    const outside=frame(u);
+    const radial=unit(sub(outside,scale(tangent,dot(outside,tangent))));
+    const side=unit(cross(tangent,radial));
+    const [depth,width]=section(u);
+    for(let col=0;col<=cols;col++){
+      const s=col/cols,a=s*TAU,c=Math.cos(a),sn=Math.sin(a);
+      const r=add(scale(radial,c*depth),scale(side,sn*width));
+      const n=unit(add(scale(radial,c/depth),scale(side,sn/width)));
+      mesh.vertex(add(p,r),n,s+seed,u,mobility*u*u);
     }
   }
-  return {p:new Float32Array(p),n:new Float32Array(n),uv:new Float32Array(uv),
-    joints:new Uint16Array(ids),weights:new Float32Array(weights),ix:new Uint32Array(ix)};
+  mesh.grid(base,rows,cols);
+}
+
+export function dreadlocks(head) {
+  const mesh=hairMesh(head);
+  const center=[-.020,.083,0],axes=[.104,.113,.094];
+  scalp(mesh,{center,axes,hem:theta=>1.65-.46*Math.cos(theta)});
+  const locks=38;
+  for(let i=0;i<locks;i++){
+    const theta=i*2.39996;
+    const ring=.15+.78*Math.sqrt((i+.5)/locks);
+    const x=Math.cos(theta),z=Math.sin(theta),front=(x+1)*.5;
+    const root=[-.018+x*.092*ring,.186-.073*ring*ring,z*.083*ring];
+    const length=mix(.260,.122,front)+noise(i+19)*.067;
+    const thickness=.0063+.0045*noise(i+43);
+    const swept=(noise(i+91)-.5)*.052;
+    const path=u=>{
+      const curl=Math.sin(u*6+i*1.7)*.010*u;
+      const drop=u**1.43;
+      const spread=(.048+.009*noise(i+79))*Math.sin(u*2.16);
+      return [root[0]+x*spread-.037*drop+curl,
+        root[1]-length*drop+.019*Math.sin(Math.PI*u)*(1-ring),
+        root[2]+z*spread+swept*drop+curl*.7];
+    };
+    const frame=u=>[x+.18*Math.sin(u*7+i),.04,z];
+    strand(mesh,path,frame,u=>{
+      const taper=(1-.88*u**5)*(1+.08*Math.sin(u*59+i));
+      return [thickness*taper,thickness*taper*(.90+.12*Math.sin(u*42+i))];
+    },i/locks,.61+.33*noise(i+71));
+  }
+  return mesh.finish();
+}
+
+export function wavyHair(head,light) {
+  const mesh=hairMesh(head);
+  const center=[-.020,.079,0],axes=[.106,.119,.095];
+  const hem=theta=>{
+    const front=(Math.cos(theta)+1)*.5;
+    const temple=Math.sin(theta);
+    return (light?2.34:2.21)-1.15*front+.047*Math.sin(theta*5)+(light?0:.066*temple);
+  };
+  scalp(mesh,{center,axes,hem});
+  const locks=49;
+  for(let i=0;i<locks;i++){
+    const angle=i/locks*TAU+(noise(i+18)-.5)*.15;
+    const front=(Math.cos(angle)+1)*.5;
+    const fringe=Math.max(0,Math.cos(angle-.20));
+    const sign=Math.sin(angle)<0?-1:1;
+    const root=.28+.65*noise(i+60);
+    const end=hem(angle)+(light?.12:.09)+.22*(noise(i+31)-.45);
+    const lift=(light?.011:.022)*fringe*(noise(i+3)*.64+.36);
+    const sweep=light?sign*(.34+.17*front):.43+.43*fringe;
+    const furrow=light?.115:.04;
+    const wave=light?.099:.060;
+    const frame=u=>{
+      const theta=angle+sweep*(u-.55)+wave*Math.sin(u*7+i*.48);
+      const phi=mix(root,end,u)+furrow*Math.sin(u*5+angle)*u;
+      return [Math.sin(phi)*Math.cos(theta),Math.cos(phi),Math.sin(phi)*Math.sin(theta)];
+    };
+    const path=u=>{
+      const dir=frame(u);
+      const arch=Math.sin(Math.PI*u);
+      const curl=Math.sin(u*10+i*.93)*u*u;
+      const layer=.008+(.012+lift)*arch+.005*curl;
+      const p=add(center,dir.map((value,axis)=>value*(axes[axis]+layer)));
+      p[1]+=(light?.008:.014)*curl;
+      if(!light)p[2]+=.015*fringe*u;
+      return p;
+    };
+    const spread=.015+.011*noise(i+13);
+    strand(mesh,path,frame,u=>{
+      const taper=(.30+.70*Math.sin(Math.PI*u)**.66)*(1-.93*u**7);
+      return [Math.max(.0006,spread*taper*.37),Math.max(.0009,spread*taper)];
+    },i/locks,(light?.82:.61)*(.53+.47*noise(i+47)));
+  }
+  return mesh.finish();
+}
+
+export function hairMotion(motion,dt,{speed,heading,roll,wet,impact,style}) {
+  if(dt<=0)return motion;
+  const elapsed=Math.min(dt,.05);
+  const immerse=wet?1:0;
+  const wetness=motion.wetness+(immerse-motion.wetness)*(1-Math.exp(-elapsed*(wet?3.4:.33)));
+  const turn=Math.atan2(Math.sin(heading-motion.heading),Math.cos(heading-motion.heading));
+  const accel=(speed-motion.speed)/elapsed;
+  const flexibility=style===1?1.0:style===2?.78:.64;
+  const x=(Math.max(-.4,Math.min(.4,accel*.022))-speed*.013)*flexibility;
+  const z=(Math.max(-.5,Math.min(.5,turn/elapsed*.14))-.10*roll)*flexibility;
+  const bend=1-Math.exp(-elapsed*(wet?5:9));
+  return {
+    wetness,heading,speed,
+    x:mix(motion.x,x,bend),
+    y:mix(motion.y,impact?-.32:-.072*wetness,bend),
+    z:mix(motion.z,z,bend),
+  };
 }
