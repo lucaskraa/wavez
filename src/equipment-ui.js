@@ -4,9 +4,9 @@ const categories=[
   ['ankleChoice','Tornozeleiras'],['lookChoice','Coleções'],['boardChoice','Pranchas'],
 ];
 export const riders=[
-  { name:'Maré', photo:'mare', style:'Equilíbrio', copy:'Técnica e controle em qualquer onda.', speed:1, support:1, air:1 },
-  { name:'Reef', photo:'reef', style:'Controle', copy:'Base estável para manter a linha no tubo.', speed:.974, support:1.13, air:.97 },
-  { name:'Sol', photo:'sol', style:'Aéreos', copy:'Impulso maior e menor margem nas curvas.', speed:1.034, support:.91, air:1.06 },
+  { name:'Dante', photo:'mare', style:'Equilíbrio', copy:'Técnica e controle em qualquer onda.', speed:1, support:1, air:1 },
+  { name:'Kauê', photo:'reef', style:'Controle', copy:'Base estável para manter a linha no tubo.', speed:.974, support:1.13, air:.97 },
+  { name:'Niko', photo:'sol', style:'Aéreos', copy:'Impulso maior e menor margem nas curvas.', speed:1.034, support:.91, air:1.06 },
 ];
 export function mountRiderCards(list,select,change){
   function refresh(){for(const [index,button] of [...list.children].entries())button.setAttribute('aria-pressed',String(index===Number(select.value)));}

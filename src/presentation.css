@@ -668,3 +668,11 @@ body[data-screen="finished"] #menu {
 @media(prefers-reduced-motion:reduce) {
   #menu button, #houseUI button { transition:none; }
 }
+#arcadeOptions select {
+  min-width:0; max-width:100%; padding: .52em .3em; border:0;
+  color:#113536; background:#f4daa0; font: bold .92rem sans-serif;
+}
+#menu .titlePanel:has(#arcadeOptions:not([hidden])) {max-height:94dvh;overflow-y:auto;scrollbar-width:thin}
+body.photo #hud,body.photo #touch,body.photo #radioDeck,body.photo #buildID,
+body.photo #beachHint {visibility:hidden!important}
+body.photo::after {content:"FOTO   /   A D girar   •   W S zoom   •   Enter salvar   •   P voltar";position:fixed;inset:auto auto 2% 50%;transform:translateX(-50%);background:#0b292ada;padding:.6em;color:#fff2c1;white-space:nowrap;font:bold clamp(10px,1.8vw,16px) sans-serif;pointer-events:none}

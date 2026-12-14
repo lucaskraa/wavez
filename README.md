@@ -1,10 +1,22 @@
-# WAVEZ — Summer 2004
+# WAVEZ 0.35 — Verão 2005
 
-Jogo de surfe e skimboard para navegador, ambientado numa Matinhos fictícia no verão de 2004.
+[Jogar no navegador](https://lucaskraa.github.io/wavez/) · [Créditos](LICENSES.md)
 
-[Jogar no GitHub Pages](https://lucaskraa.github.io/wavez/) · [Créditos e licenças](LICENSES.md)
+A campanha **Em busca da onda perfeita** reaproveita os seis capítulos da 0.34. O salvamento mantém os índices dos três GLB existentes. Dante, Kauê e Niko usam os corpos e clipes anteriores, respectivamente mare, reef e sol. O novo visual dos personagens ainda precisa de modelagem.
 
-Use um navegador com WebGL 2. Para rodar localmente, sirva a raiz com `python3 -m http.server 3000` e abra `http://localhost:3000/`.
+Em Opções, escolha um cenário e uma luz antes de iniciar uma sessão livre. Matinhos, Brava de Caiobá, Central de Guaratuba, Praia de Leste, Pontal do Sul e Ilha do Mel compartilham a mesma base costeira e recebem conjuntos de elementos locais. Guaratuba está no surfe livre. A campanha mantém Pontal no terceiro capítulo. O treino de tubo usa sempre Matinhos.
+
+- Durante o jogo, pressione **P** para pausar a ação e fotografar. Gire com **A/D**, aproxime com **W**, afaste com **S**, salve um JPEG com **Enter** e volte com **P**.
+- Escolha **Longboard** e vá à praia. Após o take-off, segure **L** na parede, com velocidade acima de 4 m/s e pouca inclinação. Mantenha a posição no bico por 0,55 s para pontuar Hang Five uma vez por onda. Solte para recuar. Observe a barra de equilíbrio.
+- O tubo usa a mesma curva de quarta potência para o teto renderizado e o espaço livre na física. A nota considera profundidade, tempo, curvatura e equilíbrio.
+
+### Cenários e limites
+
+O [Guia do Litoral do Paraná](https://www.turismo.pr.gov.br/sites/default/arquivos_restritos/files/documento/2023-12/guia_do_litoral_2021_atualizado_0.pdf) orientou a escolha do costão e dos mirantes de madeira do Pico, das bancas inspiradas no mercado de pescados e do Morro do Cristo em Guaratuba. A [Agepar](https://www.agepar.pr.gov.br/Pagina/Travessias-maritimas-Ilha-do-Mel) contextualiza o embarque de Pontal do Sul. A posição dos elementos, a avenida, a largura da areia e as elevações são artísticas. A orla mistura épocas. A batimetria é calculada por fórmula, sem levantamentos reais. Os mirantes são cenográficos. As colisões na areia cobrem apenas parte dos obstáculos.
+
+### Verificação
+
+Execute `node tools/check-coast.mjs` para verificar malhas, folga do tubo, bloqueio do costão e passos no longboard. Para o jogo local, execute `python3 -m http.server 3000` na raiz e acesse http://localhost:3000/ em um navegador com WebGL 2.
 
 ## Controles
 
