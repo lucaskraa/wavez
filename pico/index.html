@@ -1,0 +1,27 @@
+<!doctype html><html lang="pt-BR"><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>WAVEZ • Pico de Matinhos</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#102237;color:ivory;font: bold 15px Arial;overflow:hidden}canvas{display:block;position:absolute;inset:0;z-index:-2}main{position:absolute;inset:0;padding:9vh 7vw;background:linear-gradient(95deg,#052033c9,transparent 64%);overflow:auto}
+h1,button,b,h2{font:italic 900 27px Impact,'Arial Black',sans-serif;text-transform:uppercase}h1{font-size:clamp(68px,12vw,165px);transform:rotate(-6deg) skew(-7deg);width:max-content;letter-spacing:-.055em;line-height:1;margin:0 0 .21em;color:#fff7d8;-webkit-text-stroke:2px #112139;text-shadow:-3px 5px #112139,-6px 9px #ff5432,-9px 13px #ffc32b,-12px 17px #15966f}
+small{letter-spacing:.18em;text-transform:uppercase;color:#ffda53;text-shadow:1px 2px #15262e}
+button{cursor:pointer;display:block;padding:5px 23px 6px 14px;margin:5px 0;background:#10243a;color:#fff4d2;border:0;clip-path:polygon(3% 4%,100% 0,95% 95%,0 100%);transition:.15s;font-size:clamp(16px,3.3vh,30px)}
+button:hover,button:focus-visible,#play{background:#ffce34;color:#172537;transform:translateX(8px)}#play:hover{background:white}
+p{margin:12px 0;max-width:420px;text-shadow:0 2px 3px #081223;line-height:1.5}
+aside{position:absolute;top:5%;left:5%;text-shadow:1px 2px 3px #112439}b{display:block;color:#ffd343;font-size:35px}
+footer{position:absolute;bottom:5%;left:50%;transform:translateX(-50%) skew(-6deg);padding:8px 15px;background:#10243be8;text-align:center;max-width:95%;width:max-content}
+#station{position:absolute;right:3%;bottom:4%;font-size:12px;text-align:right;text-shadow:1px 2px 2px #103439}
+@media(max-width:720px){#station{top:2%;bottom:auto}main{padding:13vh 5vw}footer{font-size:12px}}
+</style><body><main id="menu"><small>Paraná &nbsp; / &nbsp; verão de 2005</small><h1>WAVEZ</h1>
+<p id="info"></p><button id="play">Ataque ao relógio ›</button><button id="free">Surfe livre</button><button id="training">Treino de tubo</button><button id="board">Prancha • Shortboard</button><button id="music">Minha playlist +</button>
+<input type=file multiple accept="audio/*" hidden id="files"><p>Rádio [M] &nbsp; • &nbsp; Gráficos [G] &nbsp; • &nbsp; Câmera [V]</p></main>
+<aside hidden id="hud"></aside><footer hidden id="hint"></footer><div id="station"></div>
+<script type=module>
+try {
+ window.T=await import('../assets/vendor/three.module.js')
+ for(const name of ['parts','sea','rider','game',...(location.search==='?teste'?['teste']:[])]){
+  await new Promise((resolve,reject)=>{
+   const s=document.createElement('script')
+   s.src='./'+name+'.js';s.onload=resolve;s.onerror=reject;document.body.append(s)
+  })
+ }
+} catch(err){document.getElementById('info').textContent='Falha ao carregar o jogo. Recarregue a página.';console.error(err)}
+</script></body></html>
