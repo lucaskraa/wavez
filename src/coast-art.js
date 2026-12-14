@@ -1,5 +1,6 @@
+import {waterfront} from './matinhos.js';
 // Landmarks are fictional reconstructions inspired by the coast of Paraná.
-export const coastStops = [0,31,-37,18,55,-15];
+export const coastStops = [0,31,-37,18,55,-15,-21];
 
 const palettes = [
   { foliage:[.27,.39,.20], sand:[.68,.61,.45], tile:[.58,.25,.17], rock:[.37,.41,.34] },
@@ -18,7 +19,7 @@ const darken=(color,amount)=>color.map(value=>value*amount);
 
 export function beachSet(chapter, shore, ground, normal) {
   const p=[],n=[],ix=[],colors=[],tags=[];
-  const center=coastStops[chapter],palette=palettes[chapter];
+  const center=coastStops[chapter],palette=palettes[chapter]||palettes[1];
 
   function face(a,b,c,color,material=1){
     const k=p.length/3,nn=normal(a,b,c);
@@ -188,6 +189,7 @@ export function beachSet(chapter, shore, ground, normal) {
   hills(center-111,-120,95,38,25+chapter%3*3,2.6+chapter);
   hills(center+80,-116,106,52,33+chapter%2*4,8.3-chapter);
   if(chapter===0||chapter===5){
+    waterfront({block,quad,rock,pole,tube,ground,shore,fishingBoat,random});
     flags(center+2,shore(center)-5.45,chapter===5);
     umbrellas(center-10,shore(center)-8.6,3);
     kiosk(center+17,shore(center+17)-12.5,teal);
@@ -215,6 +217,21 @@ export function beachSet(chapter, shore, ground, normal) {
     fishingBoat(center+6.3,shore(center+6.3)-4.4);
     fishingBoat(center+1.1,shore(center+1.1)-3.9,1.54);
     hills(center+55,51,27,18,13,11.7);
+  }else if(chapter===6){
+    const x=center+33,z=shore(x)+3;
+    hills(x,z,15,13,13,3.21);
+    block(x,11.8,z,2.3,1.7,2.3,[.59,.56,.49]);
+    tube([x,13.5,z],[[0,.87],[1.3,.58],[2.7,.48],[3.26,.73],[3.35,.26],[3.49,.35],[3.98,.32],[4.15,.08]],white);
+    for(const side of [-1,1])for(let j=0;j<9;j++)
+      block(x+side*(.57+j*.21),16.24+.072*j,z,.25,.53-j*.035,.39,white);
+    for(let j=0;j<35;j++){
+      const u=j/35;
+      block(x-16+u*16,.22+11.6*u,z,1.1,.48,1.7,white);
+    }
+    for(let j=0;j<38;j++)rock(x-16+random(j)*27,shore(x)-1+random(j+2)*4,1+random(j+31)*2,j);
+    kiosk(x+6,shore(x)-10,rust);
+    fishingBoat(center-10,shore(center-10)-5);
+    umbrellas(center-8,shore(center)-7,4);
   }else{
     const x=center+40,z=44;
     hills(x,z,24,21,17.3,5.4);

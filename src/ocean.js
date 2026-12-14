@@ -68,7 +68,7 @@ export function waterHeight(x,z,time){
   return mix(shore,swell+ripple,smooth(6,16,distance));
 }
 
-const roofReach=5.4, roofArch=.25, roofLip=.47;
+const roofReach=5.4, roofArch=.21, roofLip=.76;
 export function barrelSection(id,x,time,practice=false){
   const crest=waveCenter(id,x,time);
   const shape=practice&&id===0
@@ -81,7 +81,7 @@ export function barrelSpace(id,x,z,time,practice=false){
   const {crest,curl,reach}=barrelSection(id,x,time,practice);
   const u=(crest-z)/Math.max(.001,reach);
   if(curl<.32||u<.16||u>.94)return 0;
-  const top=waterHeight(x,crest,time)*(1+roofArch*Math.sin(Math.PI*u)-roofLip*u*u*u*curl);
+  const top=waterHeight(x,crest,time)*(1+roofArch*Math.sin(Math.PI*u)-roofLip*u*u*u*u*curl);
   return Math.max(0,top-waterHeight(x,z,time));
 }
 
@@ -128,5 +128,5 @@ float H(vec2 p){
 }
 vec3 barrelRoof(float id,float x,float u){
   float c=cen(id,x),a=barrelCurl(id,x);
-  return vec3(x,H(vec2(x,c))*(1.+${roofArch}*sin(3.14159265*u)-${roofLip}*u*u*u*a),c-${roofReach}*a*u);
+  return vec3(x,H(vec2(x,c))*(1.+${roofArch}*sin(3.14159265*u)-${roofLip}*u*u*u*u*a),c-${roofReach}*a*u);
 }`;
